@@ -1,0 +1,113 @@
+<div class="container page-container">
+  <div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h1><i class="bi bi-people-fill"></i> Staff Management</h1>
+        <p class="mb-0">Manage hotel staff members</p>
+      </div>
+      <button class="btn btn-light btn-lg" (click)="addNewStaff()">
+        <i class="bi bi-person-plus"></i> Add Staff
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Search by name or email..."
+              [(ngModel)]="searchTerm"
+              (input)="filterStaff()"
+            />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" [(ngModel)]="roleFilter" (change)="filterStaff()">
+            <option value="ALL">All Roles</option>
+            <option value="MANAGER">Manager</option>
+            <option value="RECEPTIONIST">Receptionist</option>
+            <option value="HOUSEKEEPING">Housekeeping</option>
+            <option value="MAINTENANCE">Maintenance</option>
+            <option value="ADMIN">Admin</option>
+          </select>
+        </div>
+        <div class="col-md-2 text-end">
+          <span class="text-muted">Total: <strong>{{filteredStaff.length}}</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="spinner-container">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Staff Table -->
+  <div *ngIf="!loading" class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Role</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let s of filteredStaff">
+              <td>#{{s.id}}</td>
+              <td>{{s.firstName}} {{s.lastName}}</td>
+              <td>{{s.email}}</td>
+              <td>{{s.phone}}</td>
+              <td><span class="badge bg-primary">{{s.role}}</span></td>
+              <td>{{s.department}}</td>
+              <td>
+                <span class="badge" [ngClass]="getStatusBadgeClass(s.status)">
+                  {{s.status}}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button
+                    class="btn btn-sm btn-warning"
+                    (click)="editStaff(s.id!)"
+                    title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button
+                    class="btn btn-sm btn-danger"
+                    (click)="deleteStaff(s.id!)"
+                    title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div *ngIf="filteredStaff.length === 0" class="text-center py-5 text-muted">
+          <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+          <p class="mt-3">No staff members found</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

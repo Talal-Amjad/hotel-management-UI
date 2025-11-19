@@ -1,0 +1,102 @@
+<div class="container page-container">
+  <div class="page-header">
+    <h1><i class="bi bi-receipt"></i> Invoice Details</h1>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="spinner-container">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Invoice -->
+  <div *ngIf="!loading && invoice" class="row">
+    <div class="col-lg-8 mx-auto">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Invoice {{invoice.invoiceNumber}}</h5>
+          <div class="action-buttons">
+            <button class="btn btn-primary" (click)="printInvoice()">
+              <i class="bi bi-printer"></i> Print
+            </button>
+            <button class="btn btn-danger" (click)="deleteInvoice()">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- Header -->
+          <div class="text-center mb-4">
+            <h2><i class="bi bi-building"></i> Hotel Management System</h2>
+            <p class="text-muted">123 Hotel Street, City | Phone: +1 234 567 8900</p>
+          </div>
+
+          <hr>
+
+          <!-- Invoice Info -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <h6 class="text-muted">Invoice Number</h6>
+              <p><strong>{{invoice.invoiceNumber}}</strong></p>
+            </div>
+            <div class="col-md-6 text-end">
+              <h6 class="text-muted">Issue Date</h6>
+              <p><strong>{{invoice.issueDate | date:'fullDate'}}</strong></p>
+            </div>
+          </div>
+
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <h6 class="text-muted">Booking ID</h6>
+              <p>#{{invoice.bookingId}}</p>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-muted">Payment ID</h6>
+              <p>#{{invoice.paymentId}}</p>
+            </div>
+          </div>
+
+          <hr>
+
+          <!-- Amounts -->
+          <table class="table">
+            <tbody>
+              <tr>
+                <td>Subtotal</td>
+                <td class="text-end">${{invoice.totalAmount.toFixed(2)}}</td>
+              </tr>
+              <tr>
+                <td>Tax</td>
+                <td class="text-end">${{invoice.taxAmount.toFixed(2)}}</td>
+              </tr>
+              <tr *ngIf="invoice.discountAmount > 0">
+                <td>Discount</td>
+                <td class="text-end text-success">-${{invoice.discountAmount.toFixed(2)}}</td>
+              </tr>
+              <tr class="table-active">
+                <td><strong>Grand Total</strong></td>
+                <td class="text-end"><strong class="text-success">${{invoice.grandTotal.toFixed(2)}}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="alert alert-info mt-4">
+            <i class="bi bi-info-circle"></i> Thank you for choosing our hotel!
+          </div>
+
+          <div class="mt-4">
+            <button class="btn btn-secondary" (click)="goBack()">
+              <i class="bi bi-arrow-left"></i> Back to List
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Not Found -->
+  <div *ngIf="!loading && !invoice" class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i> Invoice not found
+  </div>
+</div>

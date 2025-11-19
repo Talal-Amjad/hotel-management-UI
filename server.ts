@@ -3,6 +3,7 @@ import { CommonEngine } from '@angular/ssr';
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
 import bootstrap from './src/main.server';
 
 // The Express app is exported so that it can be used by serverless Functions.
@@ -10,7 +11,15 @@ export function app(): express.Express {
   const server = express();
   const serverDistFolder = dirname(fileURLToPath(import.meta.url));
   const browserDistFolder = resolve(serverDistFolder, '../browser');
-  const indexHtml = join(serverDistFolder, 'index.server.html');
+  // Prefer server-side index if present (check both server and browser outputs), otherwise fall back to client index
+  const serverIndexInServer = join(serverDistFolder, 'index.server.html');
+  const serverIndexInBrowser = join(browserDistFolder, 'index.server.html');
+  const clientIndex = join(browserDistFolder, 'index.html');
+  const indexHtml = existsSync(serverIndexInServer)
+    ? serverIndexInServer
+    : existsSync(serverIndexInBrowser)
+      ? serverIndexInBrowser
+      : clientIndex;
 
   const commonEngine = new CommonEngine();
 

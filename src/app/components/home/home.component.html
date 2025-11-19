@@ -1,0 +1,172 @@
+<div class="home-container">
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-6">
+          <h1 class="display-4 fw-bold mb-4">Welcome to Hotel Management System</h1>
+          <p class="lead mb-4">
+            Streamline your hotel operations with our comprehensive management solution.
+            Manage guests, bookings, rooms, and more from one central platform.
+          </p>
+          <div class="d-flex gap-3">
+            <a routerLink="/bookings/new" class="btn btn-primary btn-lg">
+              <i class="bi bi-calendar-plus"></i> New Booking
+            </a>
+            <a routerLink="/guests/new" class="btn btn-outline-light btn-lg">
+              <i class="bi bi-person-plus"></i> Add Guest
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-6 text-center">
+          <i class="bi bi-building hero-icon"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Section -->
+  <div class="container my-5">
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="stat-card card text-center">
+          <div class="card-body">
+            <i class="bi bi-people stat-icon text-primary"></i>
+            <h3 class="mt-3">{{stats.totalGuests}}</h3>
+            <p class="text-muted">Total Guests</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="stat-card card text-center">
+          <div class="card-body">
+            <i class="bi bi-calendar-check stat-icon text-success"></i>
+            <h3 class="mt-3">{{stats.totalBookings}}</h3>
+            <p class="text-muted">Total Bookings</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="stat-card card text-center">
+          <div class="card-body">
+            <i class="bi bi-door-open stat-icon text-info"></i>
+            <h3 class="mt-3">{{stats.availableRooms}}</h3>
+            <p class="text-muted">Available Rooms</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="stat-card card text-center">
+          <div class="card-body">
+            <i class="bi bi-currency-dollar stat-icon text-warning"></i>
+            <h3 class="mt-3">${{stats.totalRevenue.toFixed(2)}}</h3>
+            <p class="text-muted">Total Revenue</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Bookings -->
+  <div class="container my-5">
+    <div class="card">
+      <div class="card-header">
+        <h4 class="mb-0"><i class="bi bi-clock-history"></i> Recent Bookings</h4>
+      </div>
+      <div class="card-body">
+        <div *ngIf="loading" class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+
+        <div *ngIf="!loading && recentBookings.length > 0" class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Guest</th>
+                <th>Room</th>
+                <th>Check-in</th>
+                <th>Check-out</th>
+                <th>Status</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let booking of recentBookings">
+                <td>#{{booking.id}}</td>
+                <td>{{booking.guestName}}</td>
+                <td>{{booking.roomNumber}}</td>
+                <td>{{booking.checkInDate | date}}</td>
+                <td>{{booking.checkOutDate | date}}</td>
+                <td>
+                  <span class="badge" [ngClass]="{
+                    'bg-success': booking.status === 'CONFIRMED',
+                    'bg-warning': booking.status === 'PENDING',
+                    'bg-info': booking.status === 'CHECKED_IN',
+                    'bg-secondary': booking.status === 'CHECKED_OUT',
+                    'bg-danger': booking.status === 'CANCELLED'
+                  }">
+                    {{booking.status}}
+                  </span>
+                </td>
+                <td>${{booking.totalAmount}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div *ngIf="!loading && recentBookings.length === 0" class="text-center py-5 text-muted">
+          <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+          <p class="mt-3">No recent bookings</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Section -->
+  <div class="container my-5">
+    <h2 class="text-center mb-5">Key Features</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="feature-card card h-100 text-center">
+          <div class="card-body">
+            <i class="bi bi-calendar-event feature-icon"></i>
+            <h5 class="mt-3">Booking Management</h5>
+            <p class="text-muted">
+              Easily manage reservations, check-ins, and check-outs with our intuitive system.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="feature-card card h-100 text-center">
+          <div class="card-body">
+            <i class="bi bi-credit-card feature-icon"></i>
+            <h5 class="mt-3">Payment Processing</h5>
+            <p class="text-muted">
+              Handle payments securely with support for multiple payment methods.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="feature-card card h-100 text-center">
+          <div class="card-body">
+            <i class="bi bi-tools feature-icon"></i>
+            <h5 class="mt-3">Housekeeping</h5>
+            <p class="text-muted">
+              Track cleaning tasks and maintenance schedules efficiently.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

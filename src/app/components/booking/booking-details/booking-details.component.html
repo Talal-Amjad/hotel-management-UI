@@ -1,0 +1,119 @@
+<div class="container page-container">
+  <div class="page-header">
+    <h1><i class="bi bi-calendar-check"></i> Booking Details</h1>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="spinner-container">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Booking Details -->
+  <div *ngIf="!loading && booking" class="row">
+    <div class="col-lg-8 mx-auto">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Booking #{{booking.id}}</h5>
+          <div class="action-buttons">
+            <button class="btn btn-warning" (click)="editBooking()">
+              <i class="bi bi-pencil"></i> Edit
+            </button>
+            <button class="btn btn-danger" (click)="deleteBooking()">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <p class="text-muted mb-1">Booking ID</p>
+              <h6>#{{booking.id}}</h6>
+            </div>
+            <div class="col-md-6">
+              <p class="text-muted mb-1">Status</p>
+              <h5>
+                <span class="badge" [ngClass]="getStatusBadgeClass(booking.status)">
+                  {{booking.status}}
+                </span>
+              </h5>
+            </div>
+          </div>
+
+          <hr>
+
+          <h6 class="text-muted mb-3"><i class="bi bi-person"></i> Guest Information</h6>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <p class="text-muted mb-1">Guest Name</p>
+              <h6>{{booking.guestName}}</h6>
+            </div>
+            <div class="col-md-6">
+              <p class="text-muted mb-1">Number of Guests</p>
+              <h6>{{booking.numberOfGuests}} Guest(s)</h6>
+            </div>
+          </div>
+
+          <hr>
+
+          <h6 class="text-muted mb-3"><i class="bi bi-door-open"></i> Room Information</h6>
+          <div class="row mb-3">
+            <div class="col-md-12">
+              <p class="text-muted mb-1">Room Number</p>
+              <h6>{{booking.roomNumber}}</h6>
+            </div>
+          </div>
+
+          <hr>
+
+          <h6 class="text-muted mb-3"><i class="bi bi-calendar-event"></i> Stay Details</h6>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <p class="text-muted mb-1">Check-in Date</p>
+              <h6>{{booking.checkInDate | date:'fullDate'}}</h6>
+            </div>
+            <div class="col-md-6">
+              <p class="text-muted mb-1">Check-out Date</p>
+              <h6>{{booking.checkOutDate | date:'fullDate'}}</h6>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <p class="text-muted mb-1">Duration</p>
+              <h6>{{getDaysStay()}} Night(s)</h6>
+            </div>
+            <div class="col-md-6">
+              <p class="text-muted mb-1">Total Amount</p>
+              <h4 class="text-success">${{booking.totalAmount}}</h4>
+            </div>
+          </div>
+
+          <div class="mb-3" *ngIf="booking.specialRequests">
+            <p class="text-muted mb-1">Special Requests</p>
+            <div class="alert alert-info">
+              <i class="bi bi-info-circle"></i> {{booking.specialRequests}}
+            </div>
+          </div>
+
+          <div class="mb-3" *ngIf="booking.createdAt">
+            <p class="text-muted mb-1">Booking Created</p>
+            <h6>{{booking.createdAt | date:'medium'}}</h6>
+          </div>
+
+          <div class="mt-4">
+            <button class="btn btn-secondary" (click)="goBack()">
+              <i class="bi bi-arrow-left"></i> Back to List
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Not Found -->
+  <div *ngIf="!loading && !booking" class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i> Booking not found
+  </div>
+</div>

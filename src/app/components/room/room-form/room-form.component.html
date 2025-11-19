@@ -1,0 +1,97 @@
+<div class="container page-container">
+  <div class="page-header">
+    <h1>
+      <i class="bi bi-door-open"></i>
+      {{ isEditMode ? 'Edit Room' : 'Add New Room' }}
+    </h1>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Room Information</h5>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="onSubmit()" #roomForm="ngForm">
+            <div class="mb-3">
+              <label for="roomNumber" class="form-label">Room Number *</label>
+              <input
+                type="text"
+                class="form-control"
+                id="roomNumber"
+                name="roomNumber"
+                [(ngModel)]="room.roomNumber"
+                required
+                #roomNumber="ngModel"
+              />
+              <div *ngIf="roomNumber.invalid && submitted" class="text-danger">
+                Room number is required
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="roomTypeId" class="form-label">Room Type *</label>
+              <select
+                class="form-select"
+                id="roomTypeId"
+                name="roomTypeId"
+                [(ngModel)]="room.roomTypeId"
+                required
+                #roomTypeId="ngModel"
+              >
+                <option value="0">Select a room type...</option>
+                <option *ngFor="let type of roomTypes" [value]="type.id">
+                  {{type.typeName}} - ${{type.basePrice}}/night
+                </option>
+              </select>
+              <div *ngIf="roomTypeId.invalid && submitted" class="text-danger">
+                Please select a room type
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="floor" class="form-label">Floor *</label>
+              <input
+                type="number"
+                class="form-control"
+                id="floor"
+                name="floor"
+                [(ngModel)]="room.floor"
+                min="1"
+                required
+                #floor="ngModel"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label for="status" class="form-label">Status *</label>
+              <select
+                class="form-select"
+                id="status"
+                name="status"
+                [(ngModel)]="room.status"
+                required
+              >
+                <option value="AVAILABLE">Available</option>
+                <option value="OCCUPIED">Occupied</option>
+                <option value="MAINTENANCE">Maintenance</option>
+                <option value="RESERVED">Reserved</option>
+              </select>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+              <button type="button" class="btn btn-secondary" (click)="cancel()">
+                <i class="bi bi-x-circle"></i> Cancel
+              </button>
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i>
+                {{ isEditMode ? 'Update' : 'Create' }} Room
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

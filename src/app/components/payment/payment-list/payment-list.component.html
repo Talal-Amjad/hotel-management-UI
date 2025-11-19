@@ -1,0 +1,112 @@
+<div class="container page-container">
+  <div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h1><i class="bi bi-credit-card"></i> Payments</h1>
+        <p class="mb-0">Manage all payment transactions</p>
+      </div>
+      <button class="btn btn-light btn-lg" (click)="addNewPayment()">
+        <i class="bi bi-plus-circle"></i> Add Payment
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Search by transaction ID..."
+              [(ngModel)]="searchTerm"
+              (input)="filterPayments()"
+            />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" [(ngModel)]="statusFilter" (change)="filterPayments()">
+            <option value="ALL">All Statuses</option>
+            <option value="PENDING">Pending</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="FAILED">Failed</option>
+            <option value="REFUNDED">Refunded</option>
+          </select>
+        </div>
+        <div class="col-md-2 text-end">
+          <span class="text-muted">Total: <strong>{{filteredPayments.length}}</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="spinner-container">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Payments Table -->
+  <div *ngIf="!loading" class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Booking ID</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Transaction ID</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let payment of filteredPayments">
+              <td>#{{payment.id}}</td>
+              <td>#{{payment.bookingId}}</td>
+              <td><strong>${{payment.amount}}</strong></td>
+              <td>{{payment.paymentMethod}}</td>
+              <td>{{payment.transactionId}}</td>
+              <td>{{payment.paymentDate | date}}</td>
+              <td>
+                <span class="badge" [ngClass]="getStatusBadgeClass(payment.paymentStatus)">
+                  {{payment.paymentStatus}}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button
+                    class="btn btn-sm btn-warning"
+                    (click)="editPayment(payment.id!)"
+                    title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button
+                    class="btn btn-sm btn-danger"
+                    (click)="deletePayment(payment.id!)"
+                    title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div *ngIf="filteredPayments.length === 0" class="text-center py-5 text-muted">
+          <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+          <p class="mt-3">No payments found</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

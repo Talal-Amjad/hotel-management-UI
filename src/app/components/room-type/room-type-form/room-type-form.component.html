@@ -1,0 +1,95 @@
+<div class="container page-container">
+  <div class="page-header">
+    <h1>
+      <i class="bi bi-grid-3x3"></i>
+      {{ isEditMode ? 'Edit Room Type' : 'Add New Room Type' }}
+    </h1>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-body">
+          <form (ngSubmit)="onSubmit()" #roomTypeForm="ngForm">
+            <div class="mb-3">
+              <label for="typeName" class="form-label">Room Type Name *</label>
+              <input
+                type="text"
+                class="form-control"
+                id="typeName"
+                name="typeName"
+                [(ngModel)]="roomType.typeName"
+                required
+                #typeName="ngModel"
+              />
+              <div *ngIf="typeName.invalid && submitted" class="text-danger">
+                Room type name is required
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">Description *</label>
+              <textarea
+                class="form-control"
+                id="description"
+                name="description"
+                rows="3"
+                [(ngModel)]="roomType.description"
+                required
+                #description="ngModel"
+              ></textarea>
+              <div *ngIf="description.invalid && submitted" class="text-danger">
+                Description is required
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="basePrice" class="form-label">Base Price per Night ($) *</label>
+              <input
+                type="number"
+                class="form-control"
+                id="basePrice"
+                name="basePrice"
+                [(ngModel)]="roomType.basePrice"
+                required
+                min="0"
+                step="0.01"
+                #basePrice="ngModel"
+              />
+              <div *ngIf="basePrice.invalid && submitted" class="text-danger">
+                Valid price is required
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="capacity" class="form-label">Guest Capacity *</label>
+              <input
+                type="number"
+                class="form-control"
+                id="capacity"
+                name="capacity"
+                [(ngModel)]="roomType.capacity"
+                required
+                min="1"
+                #capacity="ngModel"
+              />
+              <div *ngIf="capacity.invalid && submitted" class="text-danger">
+                Valid capacity is required
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+              <button type="button" class="btn btn-secondary" (click)="cancel()">
+                <i class="bi bi-x-circle"></i> Cancel
+              </button>
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i>
+                {{ isEditMode ? 'Update' : 'Create' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

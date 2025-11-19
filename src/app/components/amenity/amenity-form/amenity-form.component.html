@@ -1,0 +1,84 @@
+<div class="container page-container">
+  <div class="page-header">
+    <h1>
+      <i class="bi bi-stars"></i>
+      {{ isEditMode ? 'Edit Amenity' : 'Add New Amenity' }}
+    </h1>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Amenity Information</h5>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="onSubmit()" #amenityForm="ngForm">
+            <div class="mb-3">
+              <label for="name" class="form-label">Amenity Name *</label>
+              <input
+                type="text"
+                class="form-control"
+                id="name"
+                name="name"
+                [(ngModel)]="amenity.name"
+                required
+                #name="ngModel"
+              />
+              <div *ngIf="name.invalid && submitted" class="text-danger">
+                Amenity name is required
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">Description *</label>
+              <textarea
+                class="form-control"
+                id="description"
+                name="description"
+                rows="3"
+                [(ngModel)]="amenity.description"
+                required
+                #description="ngModel"
+              ></textarea>
+              <div *ngIf="description.invalid && submitted" class="text-danger">
+                Description is required
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="icon" class="form-label">Icon Class (Bootstrap Icons)</label>
+              <input
+                type="text"
+                class="form-control"
+                id="icon"
+                name="icon"
+                [(ngModel)]="amenity.icon"
+                placeholder="e.g., bi-wifi, bi-tv, bi-snow"
+              />
+              <small class="text-muted">
+                Use Bootstrap Icon classes. See: 
+                <a href="https://icons.getbootstrap.com/" target="_blank">Bootstrap Icons</a>
+              </small>
+              <div class="mt-2" *ngIf="amenity.icon">
+                <span class="badge bg-info">
+                  <i class="{{amenity.icon}}"></i> Preview
+                </span>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+              <button type="button" class="btn btn-secondary" (click)="cancel()">
+                <i class="bi bi-x-circle"></i> Cancel
+              </button>
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i>
+                {{ isEditMode ? 'Update' : 'Create' }} Amenity
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

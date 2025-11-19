@@ -1,0 +1,155 @@
+<div class="container page-container">
+  <div class="page-header">
+    <h1>
+      <i class="bi bi-tools"></i>
+      {{ isEditMode ? 'Edit Task' : 'New Housekeeping Task' }}
+    </h1>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Task Details</h5>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="onSubmit()" #taskForm="ngForm">
+            <div class="mb-3">
+              <label for="roomId" class="form-label">Room *</label>
+              <select
+                class="form-select"
+                id="roomId"
+                name="roomId"
+                [(ngModel)]="task.roomId"
+                required
+                #roomId="ngModel"
+              >
+                <option value="0">Select a room...</option>
+                <option *ngFor="let room of rooms" [value]="room.id">
+                  Room {{room.roomNumber}} ({{room.roomTypeName}})
+                </option>
+              </select>
+              <div *ngIf="roomId.invalid && submitted" class="text-danger">
+                Please select a room
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="staffId" class="form-label">Assign to Staff *</label>
+              <select
+                class="form-select"
+                id="staffId"
+                name="staffId"
+                [(ngModel)]="task.staffId"
+                required
+                #staffId="ngModel"
+              >
+                <option value="0">Select staff...</option>
+                <option *ngFor="let s of staff" [value]="s.id">
+                  {{s.firstName}} {{s.lastName}} ({{s.role}})
+                </option>
+              </select>
+              <div *ngIf="staffId.invalid && submitted" class="text-danger">
+                Please select a staff member
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="taskType" class="form-label">Task Type *</label>
+              <select
+                class="form-select"
+                id="taskType"
+                name="taskType"
+                [(ngModel)]="task.taskType"
+                required
+              >
+                <option value="CLEANING">Cleaning</option>
+                <option value="MAINTENANCE">Maintenance</option>
+                <option value="INSPECTION">Inspection</option>
+                <option value="LAUNDRY">Laundry</option>
+              </select>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="status" class="form-label">Status *</label>
+                <select
+                  class="form-select"
+                  id="status"
+                  name="status"
+                  [(ngModel)]="task.status"
+                  required
+                >
+                  <option value="PENDING">Pending</option>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="priority" class="form-label">Priority *</label>
+                <select
+                  class="form-select"
+                  id="priority"
+                  name="priority"
+                  [(ngModel)]="task.priority"
+                  required
+                >
+                  <option value="LOW">Low</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="HIGH">High</option>
+                  <option value="URGENT">Urgent</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="assignedDate" class="form-label">Assigned Date *</label>
+              <input
+                type="date"
+                class="form-control"
+                id="assignedDate"
+                name="assignedDate"
+                [(ngModel)]="task.assignedDate"
+                required
+              />
+            </div>
+
+            <div class="mb-3" *ngIf="task.status === 'COMPLETED'">
+              <label for="completedDate" class="form-label">Completed Date</label>
+              <input
+                type="date"
+                class="form-control"
+                id="completedDate"
+                name="completedDate"
+                [(ngModel)]="task.completedDate"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label for="notes" class="form-label">Notes</label>
+              <textarea
+                class="form-control"
+                id="notes"
+                name="notes"
+                rows="3"
+                [(ngModel)]="task.notes"
+              ></textarea>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+              <button type="button" class="btn btn-secondary" (click)="cancel()">
+                <i class="bi bi-x-circle"></i> Cancel
+              </button>
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i>
+                {{ isEditMode ? 'Update' : 'Create' }} Task
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
