@@ -51,21 +51,16 @@ export class BookingListComponent implements OnInit {
   filterBookings(): void {
     let filtered = this.bookings;
 
-    // Filter by status
     if (this.statusFilter !== 'ALL') {
       filtered = filtered.filter(b => b.status === this.statusFilter);
     }
 
-    // Filter by search term
     if (this.searchTerm) {
       const term = this.searchTerm.toLowerCase();
       filtered = filtered.filter(b =>
-        // Search in guest name
         b.guest?.firstName?.toLowerCase().includes(term) ||
         b.guest?.lastName?.toLowerCase().includes(term) ||
-        // Search in room number
         b.room?.roomNumber?.toLowerCase().includes(term) ||
-        // Search in booking ID
         b.id?.toString().includes(term)
       );
     }
@@ -87,7 +82,7 @@ export class BookingListComponent implements OnInit {
         next: (response) => {
           console.log('✅ Booking deleted:', response);
           alert('Booking deleted successfully!');
-          this.loadBookings(); // Reload list
+          this.loadBookings();
         },
         error: (error) => {
           console.error('❌ Error deleting booking:', error);

@@ -32,7 +32,6 @@ export class HomeComponent implements OnInit {
   }
 
   loadDashboardData(): void {
-    // Load stats
     this.guestService.getAllGuests().subscribe(guests => {
       this.stats.totalGuests = guests.length;
     });

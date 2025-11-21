@@ -33,7 +33,6 @@ export class InvoiceFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadPayments();
-    // pre-generate invoice number
     this.invoiceService.generateInvoiceNumber().subscribe({
       next: (num) => this.invoice.invoiceNumber = num,
       error: (err) => console.warn('Could not generate invoice number:', err)
@@ -87,7 +86,6 @@ export class InvoiceFormComponent implements OnInit {
     };
 
     if (this.isEditMode && this.invoiceId) {
-      // Update not implemented on backend in this UI; call create for simplicity
       this.invoiceService.createInvoice(payload).subscribe({
         next: () => { alert('Invoice updated (created) successfully!'); this.router.navigate(['/invoices']); },
         error: (err) => { this.errorMessage = err.message; this.loading = false; }
