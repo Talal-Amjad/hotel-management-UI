@@ -24,6 +24,8 @@ export class RoomFormComponent implements OnInit {
   roomTypes: RoomType[] = [];
   allAmenities: Amenity[] = [];
   selectedAmenityIds: number[] = [];
+  // Keep a copy of the original amenities when loading a room (used to compute diffs)
+  originalAmenityIds: number[] = [];
   
   isEditMode = false;
   roomId: number | null = null;
@@ -95,7 +97,9 @@ export class RoomFormComponent implements OnInit {
 
         // Extract selected amenity IDs
         if (data.amenities && data.amenities.length > 0) {
-          this.selectedAmenityIds = data.amenities.map(a => a.id!);
+            this.selectedAmenityIds = data.amenities.map(a => a.id!);
+            // snapshot original amenities for diffing on update
+            this.originalAmenityIds = [...this.selectedAmenityIds];
         }
 
         this.loading = false;
@@ -189,21 +193,69 @@ export class RoomFormComponent implements OnInit {
 
   // Update amenities for existing room
   updateRoomAmenities(roomId: number): void {
-    // For simplicity, we'll remove all and add selected ones
-    // In production, you might want to calculate diff
-    
-    this.roomService.addAmenitiesToRoom(roomId, this.selectedAmenityIds).subscribe({
-      next: (response) => {
-        console.log('✅ Room amenities updated:', response);
-        alert('Room and amenities updated successfully!');
-        this.router.navigate(['/rooms']);
-      },
-      error: (error) => {
-        console.error('❌ Error updating amenities:', error);
-        alert('Room updated but failed to update amenities: ' + error.message);
-        this.router.navigate(['/rooms']);
-      }
-    });
+    // Compute which amenities to add and which to remove
+    const toAdd = this.selectedAmenityIds.filter(id => !this.originalAmenityIds.includes(id));
+    const toRemove = this.originalAmenityIds.filter(id => !this.selectedAmenityIds.includes(id));
+
+    // If nothing changed, finish
+    if (toAdd.length === 0 && toRemove.length === 0) {
+      alert('Room updated successfully!');
+      this.router.navigate(['/rooms']);
+      return;
+    }
+
+    // Helper to finish and navigate
+    const finish = (msg: string) => {
+      alert(msg);
+      this.router.navigate(['/rooms']);
+    };
+
+    // First remove amenities (if any), then add new ones (if any)
+    if (toRemove.length > 0) {
+      this.roomService.removeAmenitiesFromRoom(roomId, toRemove).subscribe({
+        next: () => {
+          console.log('✅ Removed amenities from room:', toRemove);
+          if (toAdd.length > 0) {
+            this.roomService.addAmenitiesToRoom(roomId, toAdd).subscribe({
+              next: () => {
+                console.log('✅ Added amenities to room:', toAdd);
+                finish('Room and amenities updated successfully!');
+              },
+              error: (error) => {
+                console.error('❌ Error adding amenities after removal:', error);
+                finish('Room updated but failed to add some amenities: ' + error.message);
+              }
+            });
+          } else {
+            finish('Room and amenities updated successfully!');
+          }
+        },
+        error: (error) => {
+          console.error('❌ Error removing amenities:', error);
+          // Attempt to still add if there are additions
+          if (toAdd.length > 0) {
+            this.roomService.addAmenitiesToRoom(roomId, toAdd).subscribe({
+              next: () => finish('Room updated; some amenities added, removal failed.'),
+              error: (err) => finish('Room updated but failed to update amenities: ' + err.message)
+            });
+          } else {
+            finish('Room updated but failed to remove some amenities: ' + error.message);
+          }
+        }
+      });
+    } else if (toAdd.length > 0) {
+      // Only additions
+      this.roomService.addAmenitiesToRoom(roomId, toAdd).subscribe({
+        next: () => {
+          console.log('✅ Added amenities to room:', toAdd);
+          finish('Room and amenities updated successfully!');
+        },
+        error: (error) => {
+          console.error('❌ Error adding amenities:', error);
+          finish('Room updated but failed to add some amenities: ' + error.message);
+        }
+      });
+    }
   }
 
   cancel(): void {
