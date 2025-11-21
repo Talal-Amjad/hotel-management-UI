@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { HomeComponent } from './components/home/home.component';
 import { LoginComponent } from './components/auth/login/login.component';
 import { RegisterComponent } from './components/auth/register/register.component';
+import { AuthGuard } from './guards/auth.guard';
 
 // Guest
 import { GuestListComponent } from './components/guest/guest-list/guest-list.component';
@@ -44,60 +45,68 @@ import { StaffFormComponent } from './components/staff/staff-form/staff-form.com
 import { AmenityListComponent } from './components/amenity/amenity-list/amenity-list.component';
 import { AmenityFormComponent } from './components/amenity/amenity-form/amenity-form.component';
 
-const routes: Routes = [
+const protectedChildren: Routes = [
   { path: '', component: HomeComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'register', component: RegisterComponent },
-  
+
   // Guest routes
   { path: 'guests', component: GuestListComponent },
   { path: 'guests/new', component: GuestFormComponent },
   { path: 'guests/edit/:id', component: GuestFormComponent },
   { path: 'guests/:id', component: GuestDetailsComponent },
-  
+
   // Room Type routes
   { path: 'room-types', component: RoomTypeListComponent },
   { path: 'room-types/new', component: RoomTypeFormComponent },
   { path: 'room-types/edit/:id', component: RoomTypeFormComponent },
-  
+
   // Room routes
   { path: 'rooms', component: RoomListComponent },
   { path: 'rooms/new', component: RoomFormComponent },
   { path: 'rooms/edit/:id', component: RoomFormComponent },
   { path: 'rooms/:id', component: RoomDetailsComponent },
-  
+
   // Booking routes
   { path: 'bookings', component: BookingListComponent },
   { path: 'bookings/new', component: BookingFormComponent },
   { path: 'bookings/edit/:id', component: BookingFormComponent },
   { path: 'bookings/:id', component: BookingDetailsComponent },
-  
+
   // Payment routes
   { path: 'payments', component: PaymentListComponent },
   { path: 'payments/new', component: PaymentFormComponent },
   { path: 'payments/edit/:id', component: PaymentFormComponent },
-  
+
   // Invoice routes
   { path: 'invoices', component: InvoiceListComponent },
   { path: 'invoices/new', component: InvoiceFormComponent },
   { path: 'invoices/:id', component: InvoiceDetailsComponent },
-  
+
   // Housekeeping routes
   { path: 'housekeeping', component: HousekeepingListComponent },
   { path: 'housekeeping/new', component: HousekeepingFormComponent },
   { path: 'housekeeping/edit/:id', component: HousekeepingFormComponent },
-  
+
   // Staff routes
   { path: 'staff', component: StaffListComponent },
   { path: 'staff/new', component: StaffFormComponent },
   { path: 'staff/edit/:id', component: StaffFormComponent },
-  
+
   // Amenity routes
   { path: 'amenities', component: AmenityListComponent },
   { path: 'amenities/new', component: AmenityFormComponent },
-  { path: 'amenities/edit/:id', component: AmenityFormComponent },
-  
-  { path: '**', redirectTo: '' }
+  { path: 'amenities/edit/:id', component: AmenityFormComponent }
+];
+
+const routes: Routes = [
+  // Public routes
+  { path: 'login', component: LoginComponent },
+  { path: 'register', component: RegisterComponent },
+
+  // All other routes require authentication
+  { path: '', canActivateChild: [AuthGuard], children: protectedChildren },
+
+  // Unknown routes -> login
+  { path: '**', redirectTo: 'login' }
 ];
 
 @NgModule({
