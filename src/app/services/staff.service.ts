@@ -12,54 +12,54 @@ export class StaffService {
   private apiUrl = `${environment.apiUrl}/staff`;
 
   constructor(private http: HttpClient) {
-    console.log('🔧 StaffService initialized');
-    console.log('🌐 API URL:', this.apiUrl);
+    console.log('StaffService initialized');
+    console.log('API URL:', this.apiUrl);
   }
 
   getAllStaff(): Observable<Staff[]> {
-    console.log('📡 GET all staff');
+    console.log('GET all staff');
     return this.http.get<Staff[]>(this.apiUrl).pipe(
       catchError(this.handleError)
     );
   }
 
   getStaffById(id: number): Observable<Staff> {
-    console.log('📡 GET staff by ID:', id);
+    console.log('GET staff by ID:', id);
     return this.http.get<Staff>(`${this.apiUrl}/${id}`).pipe(
       catchError(this.handleError)
     );
   }
 
   getStaffByEmail(email: string): Observable<Staff> {
-    console.log('📡 GET staff by email:', email);
+    console.log('GET staff by email:', email);
     return this.http.get<Staff>(`${this.apiUrl}/email?email=${email}`).pipe(
       catchError(this.handleError)
     );
   }
 
   getStaffByRole(role: string): Observable<Staff[]> {
-    console.log('📡 GET staff by role:', role);
+    console.log('GET staff by role:', role);
     return this.http.get<Staff[]>(`${this.apiUrl}/role?role=${role}`).pipe(
       catchError(this.handleError)
     );
   }
 
   createStaff(staff: Staff): Observable<Staff> {
-    console.log('📡 POST create staff:', staff);
+    console.log('POST create staff:', staff);
     return this.http.post<Staff>(this.apiUrl, staff).pipe(
       catchError(this.handleError)
     );
   }
 
   updateStaff(id: number, staff: Staff): Observable<Staff> {
-    console.log('📡 PUT update staff:', id, staff);
+    console.log('PUT update staff:', id, staff);
     return this.http.put<Staff>(`${this.apiUrl}/${id}`, staff).pipe(
       catchError(this.handleError)
     );
   }
 
   deleteStaff(id: number): Observable<any> {
-    console.log('📡 DELETE staff:', id);
+    console.log('DELETE staff:', id);
     return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' }).pipe(
       catchError(this.handleError)
     );
@@ -67,7 +67,7 @@ export class StaffService {
 
   private handleError(error: any) {
     let errorMessage = 'An error occurred';
-    console.error('❌ Staff Service Error:', error);
+    console.error('Staff Service Error:', error);
     
     if (error.error instanceof ErrorEvent) {
       errorMessage = `Error: ${error.error.message}`;

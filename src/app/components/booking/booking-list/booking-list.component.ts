@@ -31,13 +31,13 @@ export class BookingListComponent implements OnInit {
     
     this.bookingService.getAllBookings().subscribe({
       next: (data) => {
-        console.log('✅ Bookings loaded:', data);
+        console.log('Bookings loaded:', data);
         this.bookings = data;
         this.filteredBookings = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading bookings:', error);
+        console.error('Error loading bookings:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }
@@ -80,12 +80,12 @@ export class BookingListComponent implements OnInit {
     if (confirm('Are you sure you want to delete this booking?')) {
       this.bookingService.deleteBooking(id).subscribe({
         next: (response) => {
-          console.log('✅ Booking deleted:', response);
+          console.log('Booking deleted:', response);
           alert('Booking deleted successfully!');
           this.loadBookings();
         },
         error: (error) => {
-          console.error('❌ Error deleting booking:', error);
+          console.error('Error deleting booking:', error);
           alert('Error: ' + error.message);
         }
       });

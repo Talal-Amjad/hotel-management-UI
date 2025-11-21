@@ -55,11 +55,11 @@ export class BookingFormComponent implements OnInit {
   loadGuests(): void {
     this.guestService.getAllGuests().subscribe({
       next: (data) => {
-        console.log('✅ Guests loaded:', data);
+        console.log('Guests loaded:', data);
         this.guests = data;
       },
       error: (error) => {
-        console.error('❌ Error loading guests:', error);
+        console.error('Error loading guests:', error);
       }
     });
   }
@@ -67,11 +67,11 @@ export class BookingFormComponent implements OnInit {
   loadRooms(): void {
     this.roomService.getAllRooms().subscribe({
       next: (data) => {
-        console.log('✅ Rooms loaded:', data);
+        console.log('Rooms loaded:', data);
         this.rooms = data;
       },
       error: (error) => {
-        console.error('❌ Error loading rooms:', error);
+        console.error('Error loading rooms:', error);
       }
     });
   }
@@ -80,7 +80,7 @@ export class BookingFormComponent implements OnInit {
     this.loading = true;
     this.bookingService.getBookingById(id).subscribe({
       next: (data) => {
-        console.log('✅ Booking loaded:', data);
+        console.log('Booking loaded:', data);
         // Map booking data to form
         this.booking = {
           checkInDate: data.checkInDate,
@@ -93,7 +93,7 @@ export class BookingFormComponent implements OnInit {
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading booking:', error);
+        console.error('Error loading booking:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }
@@ -111,7 +111,7 @@ export class BookingFormComponent implements OnInit {
 
       if (isNaN(days) || days <= 0) {
         this.booking.totalAmount = 0;
-        console.warn('⚠️ Invalid date range for total calculation');
+        console.warn('Invalid date range for total calculation');
         return;
       }
 
@@ -120,7 +120,7 @@ export class BookingFormComponent implements OnInit {
       const pricePerNight = selectedRoom?.roomType?.basePrice || 0;
 
       this.booking.totalAmount = days * pricePerNight;
-      console.log('💰 Total calculated:', this.booking.totalAmount);
+      console.log('Total calculated:', this.booking.totalAmount);
     }
   }
 
@@ -133,12 +133,12 @@ export class BookingFormComponent implements OnInit {
       // UPDATE
       this.bookingService.updateBooking(this.bookingId, this.booking).subscribe({
         next: (response) => {
-          console.log('✅ Booking updated:', response);
+          console.log('Booking updated:', response);
           alert('Booking updated successfully!');
           this.router.navigate(['/bookings']);
         },
         error: (error) => {
-          console.error('❌ Error updating booking:', error);
+          console.error('Error updating booking:', error);
           this.errorMessage = error.message;
           this.loading = false;
         }
@@ -147,12 +147,12 @@ export class BookingFormComponent implements OnInit {
       // CREATE
       this.bookingService.createBooking(this.booking).subscribe({
         next: (response) => {
-          console.log('✅ Booking created:', response);
+          console.log('Booking created:', response);
           alert('Booking created successfully!');
           this.router.navigate(['/bookings']);
         },
         error: (error) => {
-          console.error('❌ Error creating booking:', error);
+          console.error('Error creating booking:', error);
           this.errorMessage = error.message;
           this.loading = false;
         }

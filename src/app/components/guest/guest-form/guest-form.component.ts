@@ -43,12 +43,12 @@ export class GuestFormComponent implements OnInit {
     this.loading = true;
     this.guestService.getGuestById(id).subscribe({
       next: (data) => {
-        console.log('✅ Guest loaded:', data);
+        console.log('Guest loaded:', data);
         this.guest = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading guest:', error);
+        console.error('Error loading guest:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }
@@ -63,12 +63,12 @@ export class GuestFormComponent implements OnInit {
     if (this.isEditMode && this.guestId) {
       this.guestService.updateGuest(this.guestId, this.guest).subscribe({
         next: (response) => {
-          console.log('✅ Guest updated:', response);
+          console.log('Guest updated:', response);
           alert('Guest updated successfully!');
           this.router.navigate(['/guests']);
         },
         error: (error) => {
-          console.error('❌ Error updating guest:', error);
+          console.error('Error updating guest:', error);
           this.errorMessage = error.message;
           this.loading = false;
         }
@@ -76,12 +76,12 @@ export class GuestFormComponent implements OnInit {
     } else {
       this.guestService.createGuest(this.guest).subscribe({
         next: (response) => {
-          console.log('✅ Guest created:', response);
+          console.log('Guest created:', response);
           alert('Guest created successfully!');
           this.router.navigate(['/guests']);
         },
         error: (error) => {
-          console.error('❌ Error creating guest:', error);
+          console.error('Error creating guest:', error);
           this.errorMessage = error.message;
           this.loading = false;
         }

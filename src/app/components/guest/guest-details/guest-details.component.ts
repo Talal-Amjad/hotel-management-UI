@@ -32,12 +32,12 @@ export class GuestDetailsComponent implements OnInit {
     
     this.guestService.getGuestById(id).subscribe({
       next: (data) => {
-        console.log('✅ Guest details loaded:', data);
+        console.log('Guest details loaded:', data);
         this.guest = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading guest:', error);
+        console.error('Error loading guest:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }
@@ -54,12 +54,12 @@ export class GuestDetailsComponent implements OnInit {
     if (this.guest?.id && confirm('Are you sure you want to delete this guest?')) {
       this.guestService.deleteGuest(this.guest.id).subscribe({
         next: (response) => {
-          console.log('✅ Guest deleted:', response);
+          console.log('Guest deleted:', response);
           alert('Guest deleted successfully!');
           this.router.navigate(['/guests']);
         },
         error: (error) => {
-          console.error('❌ Error deleting guest:', error);
+          console.error('Error deleting guest:', error);
           alert('Error: ' + error.message);
         }
       });

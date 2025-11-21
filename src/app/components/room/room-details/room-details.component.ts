@@ -32,12 +32,12 @@ export class RoomDetailsComponent implements OnInit {
     
     this.roomService.getRoomById(id).subscribe({
       next: (data) => {
-        console.log('✅ Room details loaded:', data);
+        console.log('Room details loaded:', data);
         this.room = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading room:', error);
+        console.error('Error loading room:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }
@@ -54,12 +54,12 @@ export class RoomDetailsComponent implements OnInit {
     if (this.room?.id && confirm('Are you sure you want to delete this room?')) {
       this.roomService.deleteRoom(this.room.id).subscribe({
         next: (response) => {
-          console.log('✅ Room deleted:', response);
+          console.log('Room deleted:', response);
           alert('Room deleted successfully!');
           this.router.navigate(['/rooms']);
         },
         error: (error) => {
-          console.error('❌ Error deleting room:', error);
+          console.error('Error deleting room:', error);
           alert('Error: ' + error.message);
         }
       });

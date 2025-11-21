@@ -28,12 +28,12 @@ export class AmenityListComponent implements OnInit {
     
     this.amenityService.getAllAmenities().subscribe({
       next: (data) => {
-        console.log('✅ Amenities loaded:', data);
+        console.log('Amenities loaded:', data);
         this.amenities = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading amenities:', error);
+        console.error('Error loading amenities:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }
@@ -48,12 +48,12 @@ export class AmenityListComponent implements OnInit {
     if (confirm('Are you sure you want to delete this amenity?')) {
       this.amenityService.deleteAmenity(id).subscribe({
         next: (response) => {
-          console.log('✅ Amenity deleted:', response);
+          console.log('Amenity deleted:', response);
           alert('Amenity deleted successfully!');
           this.loadAmenities();
         },
         error: (error) => {
-          console.error('❌ Error deleting amenity:', error);
+          console.error('Error deleting amenity:', error);
           alert('Error: ' + error.message);
         }
       });
@@ -65,7 +65,6 @@ export class AmenityListComponent implements OnInit {
   }
 
   getIcon(amenityName: string): string {
-    // Map amenity names to Bootstrap icons
     const iconMap: { [key: string]: string } = {
       'WiFi': 'bi-wifi',
       'Air Conditioning': 'bi-snow',

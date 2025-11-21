@@ -12,13 +12,13 @@ export class RoomTypeService {
   private apiUrl = `${environment.apiUrl}/roomtypes`;
 
   constructor(private http: HttpClient) {
-    console.log('🔧 RoomTypeService initialized');
-    console.log('🌐 API URL:', this.apiUrl);
+    console.log('RoomTypeService initialized');
+    console.log('API URL:', this.apiUrl);
   }
 
   // GET ALL ROOM TYPES
   getAllRoomTypes(): Observable<RoomType[]> {
-    console.log('📡 GET all room types');
+    console.log('GET all room types');
     return this.http.get<RoomType[]>(this.apiUrl).pipe(
       catchError(this.handleError)
     );
@@ -26,7 +26,7 @@ export class RoomTypeService {
 
   // GET ROOM TYPE BY ID
   getRoomTypeById(id: number): Observable<RoomType> {
-    console.log('📡 GET room type by ID:', id);
+    console.log('GET room type by ID:', id);
     return this.http.get<RoomType>(`${this.apiUrl}/${id}`).pipe(
       catchError(this.handleError)
     );
@@ -34,7 +34,7 @@ export class RoomTypeService {
 
   // GET ROOM TYPE BY NAME
   getRoomTypeByName(typeName: string): Observable<RoomType> {
-    console.log('📡 GET room type by name:', typeName);
+    console.log('GET room type by name:', typeName);
     return this.http.get<RoomType>(`${this.apiUrl}/name?typeName=${typeName}`).pipe(
       catchError(this.handleError)
     );
@@ -42,7 +42,7 @@ export class RoomTypeService {
 
   // CREATE ROOM TYPE
   createRoomType(roomType: RoomType): Observable<RoomType> {
-    console.log('📡 POST create room type:', roomType);
+    console.log('POST create room type:', roomType);
     return this.http.post<RoomType>(this.apiUrl, roomType).pipe(
       catchError(this.handleError)
     );
@@ -50,7 +50,7 @@ export class RoomTypeService {
 
   // UPDATE ROOM TYPE
   updateRoomType(id: number, roomType: RoomType): Observable<RoomType> {
-    console.log('📡 PUT update room type:', id, roomType);
+    console.log('PUT update room type:', id, roomType);
     return this.http.put<RoomType>(`${this.apiUrl}/${id}`, roomType).pipe(
       catchError(this.handleError)
     );
@@ -58,7 +58,7 @@ export class RoomTypeService {
 
   // DELETE ROOM TYPE
   deleteRoomType(id: number): Observable<any> {
-    console.log('📡 DELETE room type:', id);
+    console.log('DELETE room type:', id);
     return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' }).pipe(
       catchError(this.handleError)
     );
@@ -67,7 +67,7 @@ export class RoomTypeService {
   private handleError(error: any) {
     let errorMessage = 'An error occurred';
     
-    console.error('❌ RoomType Service Error:', error);
+    console.error('RoomType Service Error:', error);
     
     if (error.error instanceof ErrorEvent) {
       errorMessage = `Error: ${error.error.message}`;

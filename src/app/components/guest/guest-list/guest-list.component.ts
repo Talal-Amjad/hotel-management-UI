@@ -30,13 +30,13 @@ export class GuestListComponent implements OnInit {
     
     this.guestService.getAllGuests().subscribe({
       next: (data) => {
-        console.log('✅ Guests loaded:', data);
+        console.log('Guests loaded:', data);
         this.guests = data;
         this.filteredGuests = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading guests:', error);
+        console.error('Error loading guests:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }
@@ -70,12 +70,12 @@ export class GuestListComponent implements OnInit {
     if (confirm('Are you sure you want to delete this guest?')) {
       this.guestService.deleteGuest(id).subscribe({
         next: (response) => {
-          console.log('✅ Guest deleted:', response);
+          console.log('Guest deleted:', response);
           alert('Guest deleted successfully!');
           this.loadGuests(); 
         },
         error: (error) => {
-          console.error('❌ Error deleting guest:', error);
+          console.error('Error deleting guest:', error);
           alert('Error: ' + error.message);
         }
       });

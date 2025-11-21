@@ -12,13 +12,13 @@ export class RoomService {
   private apiUrl = `${environment.apiUrl}/rooms`;
 
   constructor(private http: HttpClient) {
-    console.log('🔧 RoomService initialized');
-    console.log('🌐 API URL:', this.apiUrl);
+    console.log('RoomService initialized');
+    console.log('API URL:', this.apiUrl);
   }
 
   // GET ALL ROOMS
   getAllRooms(): Observable<Room[]> {
-    console.log('📡 GET all rooms');
+    console.log('GET all rooms');
     return this.http.get<Room[]>(this.apiUrl).pipe(
       catchError(this.handleError)
     );
@@ -26,7 +26,7 @@ export class RoomService {
 
   // GET ROOM BY ID
   getRoomById(id: number): Observable<Room> {
-    console.log('📡 GET room by ID:', id);
+    console.log('GET room by ID:', id);
     return this.http.get<Room>(`${this.apiUrl}/${id}`).pipe(
       catchError(this.handleError)
     );
@@ -34,7 +34,7 @@ export class RoomService {
 
   // GET AVAILABLE ROOMS
   getAvailableRooms(): Observable<Room[]> {
-    console.log('📡 GET available rooms');
+    console.log('GET available rooms');
     return this.http.get<Room[]>(`${this.apiUrl}/available`).pipe(
       catchError(this.handleError)
     );
@@ -42,7 +42,7 @@ export class RoomService {
 
   // GET ROOMS BY STATUS
   getRoomsByStatus(status: string): Observable<Room[]> {
-    console.log('📡 GET rooms by status:', status);
+    console.log('GET rooms by status:', status);
     return this.http.get<Room[]>(`${this.apiUrl}/status/${status}`).pipe(
       catchError(this.handleError)
     );
@@ -50,7 +50,7 @@ export class RoomService {
 
   // GET ROOM BY ROOM NUMBER
   getRoomByNumber(roomNumber: string): Observable<Room> {
-    console.log('📡 GET room by number:', roomNumber);
+    console.log('GET room by number:', roomNumber);
     return this.http.get<Room>(`${this.apiUrl}/number?roomNumber=${roomNumber}`).pipe(
       catchError(this.handleError)
     );
@@ -58,7 +58,7 @@ export class RoomService {
 
   // CREATE ROOM
   createRoom(room: any): Observable<Room> {
-    console.log('📡 POST create room:', room);
+    console.log('POST create room:', room);
     return this.http.post<Room>(this.apiUrl, room).pipe(
       catchError(this.handleError)
     );
@@ -66,7 +66,7 @@ export class RoomService {
 
   // UPDATE ROOM
   updateRoom(id: number, room: any): Observable<Room> {
-    console.log('📡 PUT update room:', id, room);
+    console.log('PUT update room:', id, room);
     return this.http.put<Room>(`${this.apiUrl}/${id}`, room).pipe(
       catchError(this.handleError)
     );
@@ -74,7 +74,7 @@ export class RoomService {
 
   // UPDATE ROOM STATUS
   updateRoomStatus(id: number, status: string): Observable<Room> {
-    console.log('📡 PUT update room status:', id, status);
+    console.log('PUT update room status:', id, status);
     return this.http.put<Room>(`${this.apiUrl}/${id}/status?status=${status}`, {}).pipe(
       catchError(this.handleError)
     );
@@ -82,7 +82,7 @@ export class RoomService {
 
   // DELETE ROOM
   deleteRoom(id: number): Observable<any> {
-    console.log('📡 DELETE room:', id);
+    console.log('DELETE room:', id);
     return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' }).pipe(
       catchError(this.handleError)
     );
@@ -90,7 +90,7 @@ export class RoomService {
 
   // ADD AMENITIES TO ROOM
   addAmenitiesToRoom(roomId: number, amenityIds: number[]): Observable<Room> {
-    console.log('📡 POST add amenities to room:', roomId, amenityIds);
+    console.log('POST add amenities to room:', roomId, amenityIds);
     return this.http.post<Room>(`${this.apiUrl}/${roomId}/amenities`, amenityIds).pipe(
       catchError(this.handleError)
     );
@@ -98,7 +98,7 @@ export class RoomService {
 
   // REMOVE AMENITIES FROM ROOM
   removeAmenitiesFromRoom(roomId: number, amenityIds: number[]): Observable<Room> {
-    console.log('📡 DELETE remove amenities from room:', roomId, amenityIds);
+    console.log('DELETE remove amenities from room:', roomId, amenityIds);
     return this.http.request<Room>('DELETE', `${this.apiUrl}/${roomId}/amenities`, {
       body: amenityIds
     }).pipe(
@@ -110,7 +110,7 @@ export class RoomService {
   private handleError(error: any) {
     let errorMessage = 'An error occurred';
     
-    console.error('❌ Room Service Error:', error);
+    console.error('Room Service Error:', error);
     
     if (error.error instanceof ErrorEvent) {
       errorMessage = `Error: ${error.error.message}`;

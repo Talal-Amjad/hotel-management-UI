@@ -42,12 +42,12 @@ export class RoomTypeFormComponent implements OnInit {
     this.loading = true;
     this.roomTypeService.getRoomTypeById(id).subscribe({
       next: (data) => {
-        console.log('✅ Room type loaded:', data);
+        console.log('Room type loaded:', data);
         this.roomType = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading room type:', error);
+        console.error('Error loading room type:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }
@@ -63,12 +63,12 @@ export class RoomTypeFormComponent implements OnInit {
       // UPDATE
       this.roomTypeService.updateRoomType(this.roomTypeId, this.roomType).subscribe({
         next: (response) => {
-          console.log('✅ Room type updated:', response);
+          console.log('Room type updated:', response);
           alert('Room type updated successfully!');
           this.router.navigate(['/room-types']);
         },
         error: (error) => {
-          console.error('❌ Error updating room type:', error);
+          console.error('Error updating room type:', error);
           this.errorMessage = error.message;
           this.loading = false;
         }
@@ -77,12 +77,12 @@ export class RoomTypeFormComponent implements OnInit {
       // CREATE
       this.roomTypeService.createRoomType(this.roomType).subscribe({
         next: (response) => {
-          console.log('✅ Room type created:', response);
+          console.log('Room type created:', response);
           alert('Room type created successfully!');
           this.router.navigate(['/room-types']);
         },
         error: (error) => {
-          console.error('❌ Error creating room type:', error);
+          console.error('Error creating room type:', error);
           this.errorMessage = error.message;
           this.loading = false;
         }

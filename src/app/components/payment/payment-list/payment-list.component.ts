@@ -31,13 +31,13 @@ export class PaymentListComponent implements OnInit {
     
     this.paymentService.getAllPayments().subscribe({
       next: (data) => {
-        console.log('✅ Payments loaded:', data);
+        console.log('Payments loaded:', data);
         this.payments = data;
         this.filteredPayments = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading payments:', error);
+        console.error('Error loading payments:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }
@@ -70,12 +70,12 @@ export class PaymentListComponent implements OnInit {
     if (confirm('Are you sure you want to delete this payment?')) {
       this.paymentService.deletePayment(id).subscribe({
         next: (response) => {
-          console.log('✅ Payment deleted:', response);
+          console.log('Payment deleted:', response);
           alert('Payment deleted successfully!');
           this.loadPayments();
         },
         error: (error) => {
-          console.error('❌ Error deleting payment:', error);
+          console.error('Error deleting payment:', error);
           alert('Error: ' + error.message);
         }
       });

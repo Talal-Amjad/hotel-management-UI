@@ -28,12 +28,12 @@ export class RoomTypeListComponent implements OnInit {
     
     this.roomTypeService.getAllRoomTypes().subscribe({
       next: (data) => {
-        console.log('✅ Room types loaded:', data);
+        console.log('Room types loaded:', data);
         this.roomTypes = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading room types:', error);
+        console.error('Error loading room types:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }
@@ -48,12 +48,12 @@ export class RoomTypeListComponent implements OnInit {
     if (confirm('Are you sure you want to delete this room type?')) {
       this.roomTypeService.deleteRoomType(id).subscribe({
         next: (response) => {
-          console.log('✅ Room type deleted:', response);
+          console.log('Room type deleted:', response);
           alert('Room type deleted successfully!');
           this.loadRoomTypes();
         },
         error: (error) => {
-          console.error('❌ Error deleting room type:', error);
+          console.error('Error deleting room type:', error);
           alert('Error: ' + error.message);
         }
       });

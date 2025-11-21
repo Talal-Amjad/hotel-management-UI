@@ -31,13 +31,13 @@ export class HousekeepingListComponent implements OnInit {
     
     this.housekeepingService.getAllTasks().subscribe({
       next: (data) => {
-        console.log('✅ Tasks loaded:', data);
+        console.log('Tasks loaded:', data);
         this.tasks = data;
         this.filteredTasks = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading tasks:', error);
+        console.error('Error loading tasks:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }
@@ -72,12 +72,12 @@ export class HousekeepingListComponent implements OnInit {
     if (confirm('Are you sure you want to delete this task?')) {
       this.housekeepingService.deleteTask(id).subscribe({
         next: (response) => {
-          console.log('✅ Task deleted:', response);
+          console.log('Task deleted:', response);
           alert('Task deleted successfully!');
           this.loadTasks();
         },
         error: (error) => {
-          console.error('❌ Error deleting task:', error);
+          console.error('Error deleting task:', error);
           alert('Error: ' + error.message);
         }
       });

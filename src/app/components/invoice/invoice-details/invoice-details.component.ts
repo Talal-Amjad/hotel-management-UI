@@ -32,12 +32,12 @@ export class InvoiceDetailsComponent implements OnInit {
     
     this.invoiceService.getInvoiceById(id).subscribe({
       next: (data) => {
-        console.log('✅ Invoice loaded:', data);
+        console.log('Invoice loaded:', data);
         this.invoice = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading invoice:', error);
+        console.error('Error loading invoice:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }

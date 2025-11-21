@@ -20,7 +20,6 @@ export class AmenityFormComponent implements OnInit {
   submitted = false;
   errorMessage = '';
 
-  // Common amenity names for dropdown
   commonAmenities: string[] = [
     'WiFi',
     'Air Conditioning',
@@ -59,12 +58,12 @@ export class AmenityFormComponent implements OnInit {
     this.loading = true;
     this.amenityService.getAmenityById(id).subscribe({
       next: (data) => {
-        console.log('✅ Amenity loaded:', data);
+        console.log('Amenity loaded:', data);
         this.amenity = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('❌ Error loading amenity:', error);
+        console.error('Error loading amenity:', error);
         this.errorMessage = error.message;
         this.loading = false;
       }
@@ -80,12 +79,12 @@ export class AmenityFormComponent implements OnInit {
       // UPDATE
       this.amenityService.updateAmenity(this.amenityId, this.amenity).subscribe({
         next: (response) => {
-          console.log('✅ Amenity updated:', response);
+          console.log('Amenity updated:', response);
           alert('Amenity updated successfully!');
           this.router.navigate(['/amenities']);
         },
         error: (error) => {
-          console.error('❌ Error updating amenity:', error);
+          console.error('Error updating amenity:', error);
           this.errorMessage = error.message;
           this.loading = false;
         }
@@ -94,12 +93,12 @@ export class AmenityFormComponent implements OnInit {
       // CREATE
       this.amenityService.createAmenity(this.amenity).subscribe({
         next: (response) => {
-          console.log('✅ Amenity created:', response);
+          console.log('Amenity created:', response);
           alert('Amenity created successfully!');
           this.router.navigate(['/amenities']);
         },
         error: (error) => {
-          console.error('❌ Error creating amenity:', error);
+          console.error('Error creating amenity:', error);
           this.errorMessage = error.message;
           this.loading = false;
         }
