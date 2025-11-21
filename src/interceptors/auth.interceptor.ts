@@ -45,7 +45,13 @@ export class AuthInterceptor implements HttpInterceptor {
         // If 401 Unauthorized, logout and redirect to login
         if (error.status === 401) {
           console.log('Unauthorized! Redirecting to login...');
-          localStorage.removeItem('currentUser');
+          // Clear auth state and navigate to login
+          try {
+            this.authService.logoutLocal();
+          } catch (e) {
+            // Fallback if something goes wrong
+            localStorage.removeItem('currentUser');
+          }
           this.router.navigate(['/login']);
         }
         

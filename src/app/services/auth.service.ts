@@ -139,6 +139,11 @@ export class AuthService {
     console.log('User logged out, local data cleared');
   }
 
+  // Clear local data synchronously (public helper for interceptors)
+  public logoutLocal(): void {
+    this.clearLocalData();
+  }
+
   // Error handler
   private handleError(error: any) {
     let errorMessage = 'An error occurred';

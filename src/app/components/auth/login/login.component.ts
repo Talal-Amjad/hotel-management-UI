@@ -34,8 +34,6 @@ export class LoginComponent {
         alert('Login successful! Welcome ' + user.username);
         this.router.navigate(['/']);
         this.loading = false;
-        // Reload to update navbar
-        window.location.reload();
       },
       error: (error) => {
         console.error('Login error:', error);
