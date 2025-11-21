@@ -1,0 +1,68 @@
+<div class="container page-container">
+  <div class="page-header">
+    <h1><i class="bi bi-receipt"></i> {{ isEditMode ? 'Edit Invoice' : 'Create Invoice' }}</h1>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-circle"></i> {{errorMessage}}
+    <button type="button" class="btn-close" (click)="errorMessage=''"></button>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <form (ngSubmit)="onSubmit()" #invoiceForm="ngForm">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="invoiceNumber" class="form-label">Invoice Number</label>
+            <input type="text" class="form-control" id="invoiceNumber" name="invoiceNumber"
+              [(ngModel)]="invoice.invoiceNumber" required [disabled]="loading" />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label for="paymentId" class="form-label">Payment *</label>
+            <select class="form-select" id="paymentId" name="paymentId"
+              [(ngModel)]="invoice.payment.id" required [disabled]="loading">
+              <option [ngValue]="0">Select a payment...</option>
+              <option *ngFor="let p of payments" [ngValue]="p.id">
+                #{{p.id}} - ${{p.amount}} ({{p.paymentMethod}})
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label for="totalAmount" class="form-label">Subtotal ($)</label>
+            <input type="number" class="form-control" id="totalAmount" name="totalAmount"
+              [(ngModel)]="invoice.totalAmount" step="0.01" required [disabled]="loading" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="taxAmount" class="form-label">Tax ($)</label>
+            <input type="number" class="form-control" id="taxAmount" name="taxAmount"
+              [(ngModel)]="invoice.taxAmount" step="0.01" [disabled]="loading" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="discountAmount" class="form-label">Discount ($)</label>
+            <input type="number" class="form-control" id="discountAmount" name="discountAmount"
+              [(ngModel)]="invoice.discountAmount" step="0.01" [disabled]="loading" />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Grand Total</label>
+          <p class="form-control-plaintext"><strong>${{getGrandTotal()}}</strong></p>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="loading">
+            <i class="bi bi-x-circle"></i> Cancel
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="loading">
+            <i class="bi bi-check-circle"></i>
+            {{ isEditMode ? 'Update' : 'Create' }} Invoice
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

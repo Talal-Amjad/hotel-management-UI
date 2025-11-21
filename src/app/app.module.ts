@@ -39,6 +39,7 @@ import { PaymentFormComponent } from './components/payment/payment-form/payment-
 // Invoice Components
 import { InvoiceListComponent } from './components/invoice/invoice-list/invoice-list.component';
 import { InvoiceDetailsComponent } from './components/invoice/invoice-details/invoice-details.component';
+import { InvoiceFormComponent } from './components/invoice/invoice-form/invoice-form.component';
 
 // Housekeeping Components
 import { HousekeepingListComponent } from './components/housekeeping/housekeeping-list/housekeeping-list.component';
@@ -76,6 +77,7 @@ import { RegisterComponent } from './components/auth/register/register.component
     PaymentListComponent,
     PaymentFormComponent,
     InvoiceListComponent,
+    InvoiceFormComponent,
     InvoiceDetailsComponent,
     HousekeepingListComponent,
     HousekeepingFormComponent,

@@ -30,6 +30,7 @@ import { PaymentFormComponent } from './components/payment/payment-form/payment-
 // Invoice
 import { InvoiceListComponent } from './components/invoice/invoice-list/invoice-list.component';
 import { InvoiceDetailsComponent } from './components/invoice/invoice-details/invoice-details.component';
+import { InvoiceFormComponent } from './components/invoice/invoice-form/invoice-form.component';
 
 // Housekeeping
 import { HousekeepingListComponent } from './components/housekeeping/housekeeping-list/housekeeping-list.component';
@@ -78,6 +79,7 @@ const routes: Routes = [
   
   // Invoice routes
   { path: 'invoices', component: InvoiceListComponent },
+  { path: 'invoices/new', component: InvoiceFormComponent },
   { path: 'invoices/:id', component: InvoiceDetailsComponent },
   
   // Housekeeping routes

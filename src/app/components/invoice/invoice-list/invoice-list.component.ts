@@ -60,6 +60,10 @@ export class InvoiceListComponent implements OnInit {
     this.router.navigate(['/invoices', id]);
   }
 
+  addNewInvoice(): void {
+    this.router.navigate(['/invoices/new']);
+  }
+
   deleteInvoice(id: number): void {
     if (confirm('Are you sure you want to delete this invoice?')) {
       this.invoiceService.deleteInvoice(id).subscribe({

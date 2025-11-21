@@ -1,0 +1,5 @@
+/* Simple styling consistent with other forms */
+.card-body .form-control-plaintext {
+  padding: 0.375rem 0.75rem;
+  background: #f8f9fa;
+}
