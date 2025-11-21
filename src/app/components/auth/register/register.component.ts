@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
-import { User } from '../../../models/user.model';
 
 @Component({
   selector: 'app-register',
@@ -9,16 +8,16 @@ import { User } from '../../../models/user.model';
   styleUrls: ['./register.component.css']
 })
 export class RegisterComponent {
-  user: User = {
+  credentials = {
     username: '',
     email: '',
-    password: '',
-    role: 'USER'
+    password: ''
   };
 
   confirmPassword = '';
   submitted = false;
   errorMessage = '';
+  loading = false;
 
   constructor(
     private authService: AuthService,
@@ -28,20 +27,31 @@ export class RegisterComponent {
   onSubmit(): void {
     this.submitted = true;
     this.errorMessage = '';
+    this.loading = true;
 
-    if (this.user.password !== this.confirmPassword) {
+    // Validate passwords match
+    if (this.credentials.password !== this.confirmPassword) {
       this.errorMessage = 'Passwords do not match';
+      this.loading = false;
       return;
     }
 
-    this.authService.register(this.user).subscribe({
-      next: (user) => {
-        alert('Registration successful! Please login.');
+    // Call backend API
+    this.authService.register(
+      this.credentials.username,
+      this.credentials.email,
+      this.credentials.password
+    ).subscribe({
+      next: (response) => {
+        console.log('Registration successful:', response);
+        alert(response.message || 'Registration successful! Please login.');
         this.router.navigate(['/login']);
+        this.loading = false;
       },
       error: (error) => {
-        this.errorMessage = error.message || 'Registration failed';
         console.error('Registration error:', error);
+        this.errorMessage = error.message || 'Registration failed. Please try again.';
+        this.loading = false;
       }
     });
   }

@@ -11,6 +11,7 @@ import { Booking } from '../../../models/booking.model';
 export class BookingDetailsComponent implements OnInit {
   booking: Booking | null = null;
   loading = true;
+  errorMessage = '';
 
   constructor(
     private bookingService: BookingService,
@@ -27,13 +28,17 @@ export class BookingDetailsComponent implements OnInit {
 
   loadBooking(id: number): void {
     this.loading = true;
+    this.errorMessage = '';
+    
     this.bookingService.getBookingById(id).subscribe({
       next: (data) => {
-        this.booking = data || null;
+        console.log('✅ Booking loaded:', data);
+        this.booking = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading booking:', error);
+        console.error('❌ Error loading booking:', error);
+        this.errorMessage = error.message;
         this.loading = false;
       }
     });
@@ -48,12 +53,14 @@ export class BookingDetailsComponent implements OnInit {
   deleteBooking(): void {
     if (this.booking?.id && confirm('Are you sure you want to delete this booking?')) {
       this.bookingService.deleteBooking(this.booking.id).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('✅ Booking deleted:', response);
           alert('Booking deleted successfully!');
           this.router.navigate(['/bookings']);
         },
         error: (error) => {
-          console.error('Error deleting booking:', error);
+          console.error('❌ Error deleting booking:', error);
+          alert('Error: ' + error.message);
         }
       });
     }

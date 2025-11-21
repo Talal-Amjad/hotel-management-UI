@@ -14,6 +14,7 @@ export class RoomListComponent implements OnInit {
   searchTerm: string = '';
   statusFilter: string = 'ALL';
   loading = true;
+  errorMessage = '';
 
   constructor(
     private roomService: RoomService,
@@ -26,14 +27,18 @@ export class RoomListComponent implements OnInit {
 
   loadRooms(): void {
     this.loading = true;
+    this.errorMessage = '';
+    
     this.roomService.getAllRooms().subscribe({
       next: (data) => {
+        console.log('✅ Rooms loaded:', data);
         this.rooms = data;
         this.filteredRooms = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading rooms:', error);
+        console.error('❌ Error loading rooms:', error);
+        this.errorMessage = error.message;
         this.loading = false;
       }
     });
@@ -50,7 +55,7 @@ export class RoomListComponent implements OnInit {
       const term = this.searchTerm.toLowerCase();
       filtered = filtered.filter(r =>
         r.roomNumber.toLowerCase().includes(term) ||
-        r.roomTypeName?.toLowerCase().includes(term)
+        r.roomType?.typeName.toLowerCase().includes(term)
       );
     }
 
@@ -68,11 +73,14 @@ export class RoomListComponent implements OnInit {
   deleteRoom(id: number): void {
     if (confirm('Are you sure you want to delete this room?')) {
       this.roomService.deleteRoom(id).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('✅ Room deleted:', response);
+          alert('Room deleted successfully!');
           this.loadRooms();
         },
         error: (error) => {
-          console.error('Error deleting room:', error);
+          console.error('❌ Error deleting room:', error);
+          alert('Error: ' + error.message);
         }
       });
     }

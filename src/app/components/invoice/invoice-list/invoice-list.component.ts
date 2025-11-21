@@ -13,6 +13,7 @@ export class InvoiceListComponent implements OnInit {
   filteredInvoices: Invoice[] = [];
   searchTerm: string = '';
   loading = true;
+  errorMessage = '';
 
   constructor(
     private invoiceService: InvoiceService,
@@ -25,14 +26,18 @@ export class InvoiceListComponent implements OnInit {
 
   loadInvoices(): void {
     this.loading = true;
+    this.errorMessage = '';
+    
     this.invoiceService.getAllInvoices().subscribe({
       next: (data) => {
+        console.log('✅ Invoices loaded:', data);
         this.invoices = data;
         this.filteredInvoices = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading invoices:', error);
+        console.error('❌ Error loading invoices:', error);
+        this.errorMessage = error.message;
         this.loading = false;
       }
     });
@@ -58,11 +63,14 @@ export class InvoiceListComponent implements OnInit {
   deleteInvoice(id: number): void {
     if (confirm('Are you sure you want to delete this invoice?')) {
       this.invoiceService.deleteInvoice(id).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('✅ Invoice deleted:', response);
+          alert('Invoice deleted successfully!');
           this.loadInvoices();
         },
         error: (error) => {
-          console.error('Error deleting invoice:', error);
+          console.error('❌ Error deleting invoice:', error);
+          alert('Error: ' + error.message);
         }
       });
     }

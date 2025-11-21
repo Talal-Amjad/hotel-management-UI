@@ -1,88 +1,96 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, delay } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 import { RoomType } from '../models/room-type.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RoomTypeService {
-  private roomTypes: RoomType[] = [
-    {
-      id: 1,
-      typeName: 'Standard Single',
-      description: 'Comfortable single room with basic amenities',
-      basePrice: 99.99,
-      capacity: 1,
-      createdAt: '2024-01-01'
-    },
-    {
-      id: 2,
-      typeName: 'Deluxe Double',
-      description: 'Spacious double room with premium amenities',
-      basePrice: 149.99,
-      capacity: 2,
-      createdAt: '2024-01-01'
-    },
-    {
-      id: 3,
-      typeName: 'Executive Suite',
-      description: 'Luxurious suite with separate living area',
-      basePrice: 299.99,
-      capacity: 3,
-      createdAt: '2024-01-01'
-    },
-    {
-      id: 4,
-      typeName: 'Presidential Suite',
-      description: 'Ultimate luxury with panoramic views',
-      basePrice: 599.99,
-      capacity: 4,
-      createdAt: '2024-01-01'
-    },
-    {
-      id: 5,
-      typeName: 'Family Room',
-      description: 'Large room perfect for families',
-      basePrice: 199.99,
-      capacity: 4,
-      createdAt: '2024-01-01'
-    }
-  ];
+  private apiUrl = `${environment.apiUrl}/roomtypes`;
 
-  private nextId = 6;
+  constructor(private http: HttpClient) {
+    console.log('🔧 RoomTypeService initialized');
+    console.log('🌐 API URL:', this.apiUrl);
+  }
 
-  constructor() { }
-
+  // GET ALL ROOM TYPES
   getAllRoomTypes(): Observable<RoomType[]> {
-    return of(this.roomTypes).pipe(delay(500));
+    console.log('📡 GET all room types');
+    return this.http.get<RoomType[]>(this.apiUrl).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  getRoomTypeById(id: number): Observable<RoomType | undefined> {
-    const roomType = this.roomTypes.find(rt => rt.id === id);
-    return of(roomType).pipe(delay(500));
+  // GET ROOM TYPE BY ID
+  getRoomTypeById(id: number): Observable<RoomType> {
+    console.log('📡 GET room type by ID:', id);
+    return this.http.get<RoomType>(`${this.apiUrl}/${id}`).pipe(
+      catchError(this.handleError)
+    );
   }
 
+  // GET ROOM TYPE BY NAME
+  getRoomTypeByName(typeName: string): Observable<RoomType> {
+    console.log('📡 GET room type by name:', typeName);
+    return this.http.get<RoomType>(`${this.apiUrl}/name?typeName=${typeName}`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // CREATE ROOM TYPE
   createRoomType(roomType: RoomType): Observable<RoomType> {
-    const newRoomType = { ...roomType, id: this.nextId++, createdAt: new Date().toISOString() };
-    this.roomTypes.push(newRoomType);
-    return of(newRoomType).pipe(delay(500));
+    console.log('📡 POST create room type:', roomType);
+    return this.http.post<RoomType>(this.apiUrl, roomType).pipe(
+      catchError(this.handleError)
+    );
   }
 
+  // UPDATE ROOM TYPE
   updateRoomType(id: number, roomType: RoomType): Observable<RoomType> {
-    const index = this.roomTypes.findIndex(rt => rt.id === id);
-    if (index !== -1) {
-      this.roomTypes[index] = { ...roomType, id };
-      return of(this.roomTypes[index]).pipe(delay(500));
-    }
-    return of(roomType).pipe(delay(500));
+    console.log('📡 PUT update room type:', id, roomType);
+    return this.http.put<RoomType>(`${this.apiUrl}/${id}`, roomType).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  deleteRoomType(id: number): Observable<boolean> {
-    const index = this.roomTypes.findIndex(rt => rt.id === id);
-    if (index !== -1) {
-      this.roomTypes.splice(index, 1);
-      return of(true).pipe(delay(500));
+  // DELETE ROOM TYPE
+  deleteRoomType(id: number): Observable<any> {
+    console.log('📡 DELETE room type:', id);
+    return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  private handleError(error: any) {
+    let errorMessage = 'An error occurred';
+    
+    console.error('❌ RoomType Service Error:', error);
+    
+    if (error.error instanceof ErrorEvent) {
+      errorMessage = `Error: ${error.error.message}`;
+    } else {
+      if (error.status === 404) {
+        errorMessage = error.error?.message || 'Room type not found';
+      } else if (error.status === 409) {
+        errorMessage = error.error?.message || 'Room type already exists';
+      } else if (error.status === 400) {
+        errorMessage = error.error?.message || 'Invalid room type data';
+      } else if (error.status === 401) {
+        errorMessage = 'Unauthorized. Please login again.';
+      } else if (error.status === 0) {
+        errorMessage = 'Cannot connect to server.';
+      } else if (error.error && typeof error.error === 'string') {
+        errorMessage = error.error;
+      } else if (error.error?.message) {
+        errorMessage = error.error.message;
+      } else {
+        errorMessage = `Error: ${error.message}`;
+      }
     }
-    return of(false).pipe(delay(500));
+    
+    return throwError(() => new Error(errorMessage));
   }
 }

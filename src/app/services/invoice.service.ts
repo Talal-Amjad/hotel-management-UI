@@ -1,94 +1,94 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, delay } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 import { Invoice } from '../models/invoice.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class InvoiceService {
-  private invoices: Invoice[] = [
-    {
-      id: 1,
-      paymentId: 1,
-      bookingId: 1,
-      invoiceNumber: 'INV-2024-001',
-      issueDate: '2024-05-20',
-      totalAmount: 599.96,
-      taxAmount: 59.99,
-      discountAmount: 0,
-      grandTotal: 659.95
-    },
-    {
-      id: 2,
-      paymentId: 3,
-      bookingId: 3,
-      invoiceNumber: 'INV-2024-002',
-      issueDate: '2024-05-25',
-      totalAmount: 299.97,
-      taxAmount: 29.99,
-      discountAmount: 15.00,
-      grandTotal: 314.96
-    },
-    {
-      id: 3,
-      paymentId: 4,
-      bookingId: 4,
-      invoiceNumber: 'INV-2024-003',
-      issueDate: '2024-05-25',
-      totalAmount: 2999.95,
-      taxAmount: 299.99,
-      discountAmount: 100.00,
-      grandTotal: 3199.94
-    },
-    {
-      id: 4,
-      paymentId: 2,
-      bookingId: 2,
-      invoiceNumber: 'INV-2024-004',
-      issueDate: '2024-05-22',
-      totalAmount: 1499.95,
-      taxAmount: 149.99,
-      discountAmount: 50.00,
-      grandTotal: 1599.94
-    },
-    {
-      id: 5,
-      paymentId: 5,
-      bookingId: 5,
-      invoiceNumber: 'INV-2024-005',
-      issueDate: '2024-05-18',
-      totalAmount: 299.97,
-      taxAmount: 29.99,
-      discountAmount: 0,
-      grandTotal: 329.96
-    }
-  ];
+  private apiUrl = `${environment.apiUrl}/invoices`;
 
-  private nextId = 6;
-
-  constructor() { }
+  constructor(private http: HttpClient) {
+    console.log('🔧 InvoiceService initialized');
+    console.log('🌐 API URL:', this.apiUrl);
+  }
 
   getAllInvoices(): Observable<Invoice[]> {
-    return of(this.invoices).pipe(delay(500));
+    console.log('📡 GET all invoices');
+    return this.http.get<Invoice[]>(this.apiUrl).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  getInvoiceById(id: number): Observable<Invoice | undefined> {
-    const invoice = this.invoices.find(i => i.id === id);
-    return of(invoice).pipe(delay(500));
+  getInvoiceById(id: number): Observable<Invoice> {
+    console.log('📡 GET invoice by ID:', id);
+    return this.http.get<Invoice>(`${this.apiUrl}/${id}`).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  createInvoice(invoice: Invoice): Observable<Invoice> {
-    const newInvoice = { ...invoice, id: this.nextId++ };
-    this.invoices.push(newInvoice);
-    return of(newInvoice).pipe(delay(500));
+  getInvoiceByNumber(invoiceNumber: string): Observable<Invoice> {
+    console.log('📡 GET invoice by number:', invoiceNumber);
+    return this.http.get<Invoice>(`${this.apiUrl}/number?invoiceNumber=${invoiceNumber}`).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  deleteInvoice(id: number): Observable<boolean> {
-    const index = this.invoices.findIndex(i => i.id === id);
-    if (index !== -1) {
-      this.invoices.splice(index, 1);
-      return of(true).pipe(delay(500));
+  getInvoiceByPayment(paymentId: number): Observable<Invoice> {
+    console.log('📡 GET invoice by payment:', paymentId);
+    return this.http.get<Invoice>(`${this.apiUrl}/payment/${paymentId}`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  generateInvoiceNumber(): Observable<string> {
+    console.log('📡 GET generate invoice number');
+    return this.http.get(`${this.apiUrl}/generate-number`, { responseType: 'text' }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  createInvoice(invoice: any): Observable<Invoice> {
+    console.log('📡 POST create invoice:', invoice);
+    return this.http.post<Invoice>(this.apiUrl, invoice).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  deleteInvoice(id: number): Observable<any> {
+    console.log('📡 DELETE invoice:', id);
+    return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  private handleError(error: any) {
+    let errorMessage = 'An error occurred';
+    console.error('❌ Invoice Service Error:', error);
+    
+    if (error.error instanceof ErrorEvent) {
+      errorMessage = `Error: ${error.error.message}`;
+    } else {
+      if (error.status === 404) {
+        errorMessage = error.error?.message || 'Invoice not found';
+      } else if (error.status === 400) {
+        errorMessage = error.error?.message || 'Invalid invoice data';
+      } else if (error.status === 401) {
+        errorMessage = 'Unauthorized. Please login again.';
+      } else if (error.status === 0) {
+        errorMessage = 'Cannot connect to server.';
+      } else if (error.error && typeof error.error === 'string') {
+        errorMessage = error.error;
+      } else if (error.error?.message) {
+        errorMessage = error.error.message;
+      } else {
+        errorMessage = `Error: ${error.message}`;
+      }
     }
-    return of(false).pipe(delay(500));
+    
+    return throwError(() => new Error(errorMessage));
   }
 }

@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
-import { User } from '../../../models/user.model';
 
 @Component({
   selector: 'app-navbar',
@@ -9,7 +8,7 @@ import { User } from '../../../models/user.model';
   styleUrls: ['./navbar.component.css']
 })
 export class NavbarComponent implements OnInit {
-  currentUser: User | null = null;
+  currentUser: any = null;
   isCollapsed = true;
 
   constructor(
@@ -18,15 +17,35 @@ export class NavbarComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.currentUser = this.authService.getCurrentUser();
+    // Subscribe to current user
+    this.authService.currentUser.subscribe(user => {
+      this.currentUser = user;
+      console.log('Current user in navbar:', user);
+    });
   }
 
   logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
+    if (confirm('Are you sure you want to logout?')) {
+      this.authService.logout().subscribe({
+        next: (response) => {
+          console.log('Logout response:', response);
+          alert('Logged out successfully!');
+          this.router.navigate(['/login']);
+        },
+        error: (error) => {
+          console.error('Logout error:', error);
+          // Even if error, navigate to login
+          this.router.navigate(['/login']);
+        }
+      });
+    }
   }
 
   toggleNavbar(): void {
     this.isCollapsed = !this.isCollapsed;
+  }
+
+  isLoggedIn(): boolean {
+    return this.authService.isLoggedIn();
   }
 }

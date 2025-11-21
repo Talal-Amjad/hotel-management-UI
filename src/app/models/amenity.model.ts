@@ -1,6 +1,5 @@
 export interface Amenity {
   id?: number;
-  name: string;
+  amenityName: string;
   description: string;
-  icon?: string;
 }

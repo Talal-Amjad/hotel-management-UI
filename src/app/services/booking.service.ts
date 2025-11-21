@@ -1,115 +1,141 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, delay } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 import { Booking } from '../models/booking.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class BookingService {
-  private bookings: Booking[] = [
-    {
-      id: 1,
-      guestId: 1,
-      guestName: 'John Doe',
-      roomId: 2,
-      roomNumber: '102',
-      checkInDate: '2024-06-01',
-      checkOutDate: '2024-06-05',
-      numberOfGuests: 2,
-      totalAmount: 599.96,
-      status: 'CONFIRMED',
-      specialRequests: 'Late check-in',
-      createdAt: '2024-05-20'
-    },
-    {
-      id: 2,
-      guestId: 2,
-      guestName: 'Jane Smith',
-      roomId: 3,
-      roomNumber: '201',
-      checkInDate: '2024-06-10',
-      checkOutDate: '2024-06-15',
-      numberOfGuests: 3,
-      totalAmount: 1499.95,
-      status: 'PENDING',
-      createdAt: '2024-05-22'
-    },
-    {
-      id: 3,
-      guestId: 3,
-      guestName: 'Michael Johnson',
-      roomId: 1,
-      roomNumber: '101',
-      checkInDate: '2024-05-25',
-      checkOutDate: '2024-05-28',
-      numberOfGuests: 1,
-      totalAmount: 299.97,
-      status: 'CHECKED_OUT',
-      createdAt: '2024-05-15'
-    },
-    {
-      id: 4,
-      guestId: 4,
-      guestName: 'Emily Brown',
-      roomId: 5,
-      roomNumber: '301',
-      checkInDate: '2024-06-20',
-      checkOutDate: '2024-06-25',
-      numberOfGuests: 2,
-      totalAmount: 2999.95,
-      status: 'CONFIRMED',
-      specialRequests: 'Airport pickup required',
-      createdAt: '2024-05-25'
-    },
-    {
-      id: 5,
-      guestId: 5,
-      guestName: 'David Wilson',
-      roomId: 4,
-      roomNumber: '202',
-      checkInDate: '2024-05-30',
-      checkOutDate: '2024-06-02',
-      numberOfGuests: 1,
-      totalAmount: 299.97,
-      status: 'CANCELLED',
-      createdAt: '2024-05-18'
-    }
-  ];
+  private apiUrl = `${environment.apiUrl}/bookings`;
 
-  private nextId = 6;
+  constructor(private http: HttpClient) {
+    console.log('🔧 BookingService initialized');
+    console.log('🌐 API URL:', this.apiUrl);
+  }
 
-  constructor() { }
-
+  // GET ALL BOOKINGS
   getAllBookings(): Observable<Booking[]> {
-    return of(this.bookings).pipe(delay(500));
+    console.log('📡 GET all bookings');
+    return this.http.get<Booking[]>(this.apiUrl).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  getBookingById(id: number): Observable<Booking | undefined> {
-    const booking = this.bookings.find(b => b.id === id);
-    return of(booking).pipe(delay(500));
+  // GET BOOKING BY ID
+  getBookingById(id: number): Observable<Booking> {
+    console.log('📡 GET booking by ID:', id);
+    return this.http.get<Booking>(`${this.apiUrl}/${id}`).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  createBooking(booking: Booking): Observable<Booking> {
-    const newBooking = { ...booking, id: this.nextId++, createdAt: new Date().toISOString() };
-    this.bookings.push(newBooking);
-    return of(newBooking).pipe(delay(500));
+  // GET BOOKINGS BY GUEST
+  getBookingsByGuest(guestId: number): Observable<Booking[]> {
+    console.log('📡 GET bookings by guest:', guestId);
+    return this.http.get<Booking[]>(`${this.apiUrl}/guest/${guestId}`).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  updateBooking(id: number, booking: Booking): Observable<Booking> {
-    const index = this.bookings.findIndex(b => b.id === id);
-    if (index !== -1) {
-      this.bookings[index] = { ...booking, id };
-      return of(this.bookings[index]).pipe(delay(500));
+  // GET BOOKINGS BY ROOM
+  getBookingsByRoom(roomId: number): Observable<Booking[]> {
+    console.log('📡 GET bookings by room:', roomId);
+    return this.http.get<Booking[]>(`${this.apiUrl}/room/${roomId}`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // GET BOOKINGS BY STATUS
+  getBookingsByStatus(status: string): Observable<Booking[]> {
+    console.log('📡 GET bookings by status:', status);
+    return this.http.get<Booking[]>(`${this.apiUrl}/status/${status}`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // CHECK ROOM AVAILABILITY
+  checkRoomAvailability(roomId: number, checkInDate: string, checkOutDate: string): Observable<boolean> {
+    console.log('📡 CHECK room availability:', roomId, checkInDate, checkOutDate);
+    return this.http.get<boolean>(
+      `${this.apiUrl}/availability?roomId=${roomId}&checkInDate=${checkInDate}&checkOutDate=${checkOutDate}`
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // GET BOOKINGS BETWEEN DATES
+  getBookingsBetweenDates(startDate: string, endDate: string): Observable<Booking[]> {
+    console.log('📡 GET bookings between dates:', startDate, endDate);
+    return this.http.get<Booking[]>(
+      `${this.apiUrl}/dates?startDate=${startDate}&endDate=${endDate}`
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // CREATE BOOKING
+  createBooking(booking: any): Observable<Booking> {
+    console.log('📡 POST create booking:', booking);
+    return this.http.post<Booking>(this.apiUrl, booking).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // UPDATE BOOKING
+  updateBooking(id: number, booking: any): Observable<Booking> {
+    console.log('📡 PUT update booking:', id, booking);
+    return this.http.put<Booking>(`${this.apiUrl}/${id}`, booking).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // UPDATE BOOKING STATUS
+  updateBookingStatus(id: number, status: string): Observable<Booking> {
+    console.log('📡 PUT update booking status:', id, status);
+    return this.http.put<Booking>(`${this.apiUrl}/${id}/status?status=${status}`, {}).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // DELETE BOOKING
+  deleteBooking(id: number): Observable<any> {
+    console.log('📡 DELETE booking:', id);
+    return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // ERROR HANDLER
+  private handleError(error: any) {
+    let errorMessage = 'An error occurred';
+    
+    console.error('❌ Booking Service Error:', error);
+    
+    if (error.error instanceof ErrorEvent) {
+      errorMessage = `Error: ${error.error.message}`;
+    } else {
+      if (error.status === 404) {
+        errorMessage = error.error?.message || 'Booking not found';
+      } else if (error.status === 409) {
+        errorMessage = error.error?.message || 'Booking conflict';
+      } else if (error.status === 400) {
+        errorMessage = error.error?.message || 'Invalid booking data';
+      } else if (error.status === 401) {
+        errorMessage = 'Unauthorized. Please login again.';
+      } else if (error.status === 0) {
+        errorMessage = 'Cannot connect to server.';
+      } else if (error.error && typeof error.error === 'string') {
+        errorMessage = error.error;
+      } else if (error.error?.message) {
+        errorMessage = error.error.message;
+      } else {
+        errorMessage = `Error: ${error.message}`;
+      }
     }
-    return of(booking).pipe(delay(500));
-  }
-
-  deleteBooking(id: number): Observable<boolean> {
-    const index = this.bookings.findIndex(b => b.id === id);
-    if (index !== -1) {
-      this.bookings.splice(index, 1);
-      return of(true).pipe(delay(500));
-    }
-    return of(false).pipe(delay(500));
+    
+    return throwError(() => new Error(errorMessage));
   }
 }

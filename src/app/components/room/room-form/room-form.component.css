@@ -1,0 +1,39 @@
+.amenity-checkbox {
+  padding: 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  background-color: #fff;
+}
+
+.amenity-checkbox:hover {
+  background-color: #f8f9fa;
+  border-color: #3498db;
+  box-shadow: 0 2px 8px rgba(52, 152, 219, 0.1);
+}
+
+.amenity-checkbox .form-check-input {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.25rem;
+}
+
+.amenity-checkbox .form-check-input:checked {
+  background-color: #27ae60;
+  border-color: #27ae60;
+}
+
+.amenity-checkbox label {
+  cursor: pointer;
+  margin-left: 10px;
+  width: 100%;
+}
+
+.amenity-checkbox strong {
+  color: #2c3e50;
+  font-size: 0.95rem;
+}
+
+.amenity-checkbox small {
+  font-size: 0.8rem;
+}

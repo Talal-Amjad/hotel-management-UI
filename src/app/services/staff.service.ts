@@ -1,108 +1,96 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, delay } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 import { Staff } from '../models/staff.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class StaffService {
-  private staff: Staff[] = [
-    {
-      id: 1,
-      firstName: 'Robert',
-      lastName: 'Manager',
-      email: 'robert.m@hotel.com',
-      phone: '+1234560001',
-      role: 'MANAGER',
-      department: 'Management',
-      joinDate: '2020-01-15',
-      salary: 75000,
-      status: 'ACTIVE'
-    },
-    {
-      id: 2,
-      firstName: 'Sarah',
-      lastName: 'Receptionist',
-      email: 'sarah.r@hotel.com',
-      phone: '+1234560002',
-      role: 'RECEPTIONIST',
-      department: 'Front Desk',
-      joinDate: '2021-03-20',
-      salary: 35000,
-      status: 'ACTIVE'
-    },
-    {
-      id: 3,
-      firstName: 'Maria',
-      lastName: 'Cleaner',
-      email: 'maria.c@hotel.com',
-      phone: '+1234560003',
-      role: 'HOUSEKEEPING',
-      department: 'Housekeeping',
-      joinDate: '2022-05-10',
-      salary: 28000,
-      status: 'ACTIVE'
-    },
-    {
-      id: 4,
-      firstName: 'James',
-      lastName: 'Tech',
-      email: 'james.t@hotel.com',
-      phone: '+1234560004',
-      role: 'MAINTENANCE',
-      department: 'Maintenance',
-      joinDate: '2021-08-15',
-      salary: 32000,
-      status: 'ACTIVE'
-    },
-    {
-      id: 5,
-      firstName: 'Admin',
-      lastName: 'User',
-      email: 'admin@hotel.com',
-      phone: '+1234560005',
-      role: 'ADMIN',
-      department: 'Administration',
-      joinDate: '2019-01-01',
-      salary: 85000,
-      status: 'ACTIVE'
-    }
-  ];
+  private apiUrl = `${environment.apiUrl}/staff`;
 
-  private nextId = 6;
-
-  constructor() { }
-
-  getAllStaff(): Observable<Staff[]> {
-    return of(this.staff).pipe(delay(500));
+  constructor(private http: HttpClient) {
+    console.log('🔧 StaffService initialized');
+    console.log('🌐 API URL:', this.apiUrl);
   }
 
-  getStaffById(id: number): Observable<Staff | undefined> {
-    const staffMember = this.staff.find(s => s.id === id);
-    return of(staffMember).pipe(delay(500));
+  getAllStaff(): Observable<Staff[]> {
+    console.log('📡 GET all staff');
+    return this.http.get<Staff[]>(this.apiUrl).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  getStaffById(id: number): Observable<Staff> {
+    console.log('📡 GET staff by ID:', id);
+    return this.http.get<Staff>(`${this.apiUrl}/${id}`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  getStaffByEmail(email: string): Observable<Staff> {
+    console.log('📡 GET staff by email:', email);
+    return this.http.get<Staff>(`${this.apiUrl}/email?email=${email}`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  getStaffByRole(role: string): Observable<Staff[]> {
+    console.log('📡 GET staff by role:', role);
+    return this.http.get<Staff[]>(`${this.apiUrl}/role?role=${role}`).pipe(
+      catchError(this.handleError)
+    );
   }
 
   createStaff(staff: Staff): Observable<Staff> {
-    const newStaff = { ...staff, id: this.nextId++ };
-    this.staff.push(newStaff);
-    return of(newStaff).pipe(delay(500));
+    console.log('📡 POST create staff:', staff);
+    return this.http.post<Staff>(this.apiUrl, staff).pipe(
+      catchError(this.handleError)
+    );
   }
 
   updateStaff(id: number, staff: Staff): Observable<Staff> {
-    const index = this.staff.findIndex(s => s.id === id);
-    if (index !== -1) {
-      this.staff[index] = { ...staff, id };
-      return of(this.staff[index]).pipe(delay(500));
-    }
-    return of(staff).pipe(delay(500));
+    console.log('📡 PUT update staff:', id, staff);
+    return this.http.put<Staff>(`${this.apiUrl}/${id}`, staff).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  deleteStaff(id: number): Observable<boolean> {
-    const index = this.staff.findIndex(s => s.id === id);
-    if (index !== -1) {
-      this.staff.splice(index, 1);
-      return of(true).pipe(delay(500));
+  deleteStaff(id: number): Observable<any> {
+    console.log('📡 DELETE staff:', id);
+    return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  private handleError(error: any) {
+    let errorMessage = 'An error occurred';
+    console.error('❌ Staff Service Error:', error);
+    
+    if (error.error instanceof ErrorEvent) {
+      errorMessage = `Error: ${error.error.message}`;
+    } else {
+      if (error.status === 404) {
+        errorMessage = error.error?.message || 'Staff not found';
+      } else if (error.status === 409) {
+        errorMessage = error.error?.message || 'Staff already exists';
+      } else if (error.status === 400) {
+        errorMessage = error.error?.message || 'Invalid staff data';
+      } else if (error.status === 401) {
+        errorMessage = 'Unauthorized. Please login again.';
+      } else if (error.status === 0) {
+        errorMessage = 'Cannot connect to server.';
+      } else if (error.error && typeof error.error === 'string') {
+        errorMessage = error.error;
+      } else if (error.error?.message) {
+        errorMessage = error.error.message;
+      } else {
+        errorMessage = `Error: ${error.message}`;
+      }
     }
-    return of(false).pipe(delay(500));
+    
+    return throwError(() => new Error(errorMessage));
   }
 }

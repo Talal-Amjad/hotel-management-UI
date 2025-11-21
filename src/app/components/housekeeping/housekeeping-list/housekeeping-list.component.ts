@@ -14,6 +14,7 @@ export class HousekeepingListComponent implements OnInit {
   searchTerm: string = '';
   statusFilter: string = 'ALL';
   loading = true;
+  errorMessage = '';
 
   constructor(
     private housekeepingService: HousekeepingService,
@@ -26,14 +27,18 @@ export class HousekeepingListComponent implements OnInit {
 
   loadTasks(): void {
     this.loading = true;
+    this.errorMessage = '';
+    
     this.housekeepingService.getAllTasks().subscribe({
       next: (data) => {
+        console.log('✅ Tasks loaded:', data);
         this.tasks = data;
         this.filteredTasks = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading tasks:', error);
+        console.error('❌ Error loading tasks:', error);
+        this.errorMessage = error.message;
         this.loading = false;
       }
     });
@@ -49,8 +54,10 @@ export class HousekeepingListComponent implements OnInit {
     if (this.searchTerm) {
       const term = this.searchTerm.toLowerCase();
       filtered = filtered.filter(t =>
-        t.roomNumber?.toLowerCase().includes(term) ||
-        t.staffName?.toLowerCase().includes(term)
+        t.room?.roomNumber?.toLowerCase().includes(term) ||
+        t.staff?.firstName?.toLowerCase().includes(term) ||
+        t.staff?.lastName?.toLowerCase().includes(term) ||
+        t.description?.toLowerCase().includes(term)
       );
     }
 
@@ -64,11 +71,14 @@ export class HousekeepingListComponent implements OnInit {
   deleteTask(id: number): void {
     if (confirm('Are you sure you want to delete this task?')) {
       this.housekeepingService.deleteTask(id).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('✅ Task deleted:', response);
+          alert('Task deleted successfully!');
           this.loadTasks();
         },
         error: (error) => {
-          console.error('Error deleting task:', error);
+          console.error('❌ Error deleting task:', error);
+          alert('Error: ' + error.message);
         }
       });
     }
@@ -86,15 +96,5 @@ export class HousekeepingListComponent implements OnInit {
       'CANCELLED': 'bg-danger'
     };
     return classes[status] || 'bg-secondary';
-  }
-
-  getPriorityBadgeClass(priority: string): string {
-    const classes: any = {
-      'LOW': 'bg-secondary',
-      'MEDIUM': 'bg-info',
-      'HIGH': 'bg-warning',
-      'URGENT': 'bg-danger'
-    };
-    return classes[priority] || 'bg-secondary';
   }
 }

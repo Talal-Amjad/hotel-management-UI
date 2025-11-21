@@ -3,6 +3,6 @@ export interface RoomType {
   typeName: string;
   description: string;
   basePrice: number;
-  capacity: number;
-  createdAt?: string;
+  maxOccupancy: number;
+  rooms?: any[];
 }

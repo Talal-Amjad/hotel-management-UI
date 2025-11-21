@@ -14,6 +14,7 @@ export class BookingListComponent implements OnInit {
   searchTerm: string = '';
   statusFilter: string = 'ALL';
   loading = true;
+  errorMessage = '';
 
   constructor(
     private bookingService: BookingService,
@@ -26,31 +27,45 @@ export class BookingListComponent implements OnInit {
 
   loadBookings(): void {
     this.loading = true;
+    this.errorMessage = '';
+    
     this.bookingService.getAllBookings().subscribe({
       next: (data) => {
+        console.log('✅ Bookings loaded:', data);
         this.bookings = data;
         this.filteredBookings = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading bookings:', error);
+        console.error('❌ Error loading bookings:', error);
+        this.errorMessage = error.message;
         this.loading = false;
       }
     });
   }
 
+  searchBookings(): void {
+    this.filterBookings();
+  }
+
   filterBookings(): void {
     let filtered = this.bookings;
 
+    // Filter by status
     if (this.statusFilter !== 'ALL') {
       filtered = filtered.filter(b => b.status === this.statusFilter);
     }
 
+    // Filter by search term
     if (this.searchTerm) {
       const term = this.searchTerm.toLowerCase();
       filtered = filtered.filter(b =>
-        b.guestName?.toLowerCase().includes(term) ||
-        b.roomNumber?.includes(term) ||
+        // Search in guest name
+        b.guest?.firstName?.toLowerCase().includes(term) ||
+        b.guest?.lastName?.toLowerCase().includes(term) ||
+        // Search in room number
+        b.room?.roomNumber?.toLowerCase().includes(term) ||
+        // Search in booking ID
         b.id?.toString().includes(term)
       );
     }
@@ -69,11 +84,14 @@ export class BookingListComponent implements OnInit {
   deleteBooking(id: number): void {
     if (confirm('Are you sure you want to delete this booking?')) {
       this.bookingService.deleteBooking(id).subscribe({
-        next: () => {
-          this.loadBookings();
+        next: (response) => {
+          console.log('✅ Booking deleted:', response);
+          alert('Booking deleted successfully!');
+          this.loadBookings(); // Reload list
         },
         error: (error) => {
-          console.error('Error deleting booking:', error);
+          console.error('❌ Error deleting booking:', error);
+          alert('Error: ' + error.message);
         }
       });
     }
@@ -84,8 +102,8 @@ export class BookingListComponent implements OnInit {
   }
 
   getStatusBadgeClass(status: string): string {
-    const classes: any = {
-      'PENDING': 'bg-warning',
+    const classes: { [key: string]: string } = {
+      'PENDING': 'bg-warning text-dark',
       'CONFIRMED': 'bg-success',
       'CHECKED_IN': 'bg-info',
       'CHECKED_OUT': 'bg-secondary',

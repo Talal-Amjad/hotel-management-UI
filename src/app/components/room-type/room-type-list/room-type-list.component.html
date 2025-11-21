@@ -11,6 +11,12 @@
     </div>
   </div>
 
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-circle"></i> {{errorMessage}}
+    <button type="button" class="btn-close" (click)="errorMessage=''"></button>
+  </div>
+
   <!-- Loading Spinner -->
   <div *ngIf="loading" class="spinner-container">
     <div class="spinner-border text-primary" role="status">
@@ -33,7 +39,11 @@
             </div>
             <div class="detail-item">
               <i class="bi bi-people text-primary"></i>
-              <strong>{{roomType.capacity}}</strong> guests
+              <strong>{{roomType.maxOccupancy}}</strong> guest(s)
+            </div>
+            <div class="detail-item" *ngIf="roomType.rooms && roomType.rooms.length > 0">
+              <i class="bi bi-door-open text-info"></i>
+              <strong>{{roomType.rooms.length}}</strong> room(s)
             </div>
           </div>
         </div>
@@ -50,7 +60,7 @@
       </div>
     </div>
 
-    <div *ngIf="roomTypes.length === 0" class="col-12">
+    <div *ngIf="roomTypes.length === 0 && !loading" class="col-12">
       <div class="text-center py-5 text-muted">
         <i class="bi bi-inbox" style="font-size: 3rem;"></i>
         <p class="mt-3">No room types found</p>

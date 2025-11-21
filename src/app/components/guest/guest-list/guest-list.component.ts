@@ -13,6 +13,7 @@ export class GuestListComponent implements OnInit {
   filteredGuests: Guest[] = [];
   searchTerm: string = '';
   loading = true;
+  errorMessage = '';
 
   constructor(
     private guestService: GuestService,
@@ -25,14 +26,18 @@ export class GuestListComponent implements OnInit {
 
   loadGuests(): void {
     this.loading = true;
+    this.errorMessage = '';
+    
     this.guestService.getAllGuests().subscribe({
       next: (data) => {
+        console.log('✅ Guests loaded:', data);
         this.guests = data;
         this.filteredGuests = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading guests:', error);
+        console.error('❌ Error loading guests:', error);
+        this.errorMessage = error.message;
         this.loading = false;
       }
     });
@@ -64,11 +69,14 @@ export class GuestListComponent implements OnInit {
   deleteGuest(id: number): void {
     if (confirm('Are you sure you want to delete this guest?')) {
       this.guestService.deleteGuest(id).subscribe({
-        next: () => {
-          this.loadGuests();
+        next: (response) => {
+          console.log('✅ Guest deleted:', response);
+          alert('Guest deleted successfully!');
+          this.loadGuests(); 
         },
         error: (error) => {
-          console.error('Error deleting guest:', error);
+          console.error('❌ Error deleting guest:', error);
+          alert('Error: ' + error.message);
         }
       });
     }

@@ -14,6 +14,7 @@ export class StaffListComponent implements OnInit {
   searchTerm: string = '';
   roleFilter: string = 'ALL';
   loading = true;
+  errorMessage = '';
 
   constructor(
     private staffService: StaffService,
@@ -26,14 +27,18 @@ export class StaffListComponent implements OnInit {
 
   loadStaff(): void {
     this.loading = true;
+    this.errorMessage = '';
+    
     this.staffService.getAllStaff().subscribe({
       next: (data) => {
+        console.log('✅ Staff loaded:', data);
         this.staff = data;
         this.filteredStaff = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading staff:', error);
+        console.error('❌ Error loading staff:', error);
+        this.errorMessage = error.message;
         this.loading = false;
       }
     });
@@ -65,11 +70,14 @@ export class StaffListComponent implements OnInit {
   deleteStaff(id: number): void {
     if (confirm('Are you sure you want to delete this staff member?')) {
       this.staffService.deleteStaff(id).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('✅ Staff deleted:', response);
+          alert('Staff deleted successfully!');
           this.loadStaff();
         },
         error: (error) => {
-          console.error('Error deleting staff:', error);
+          console.error('❌ Error deleting staff:', error);
+          alert('Error: ' + error.message);
         }
       });
     }
@@ -77,14 +85,5 @@ export class StaffListComponent implements OnInit {
 
   addNewStaff(): void {
     this.router.navigate(['/staff/new']);
-  }
-
-  getStatusBadgeClass(status: string): string {
-    const classes: any = {
-      'ACTIVE': 'bg-success',
-      'INACTIVE': 'bg-secondary',
-      'ON_LEAVE': 'bg-warning'
-    };
-    return classes[status] || 'bg-secondary';
   }
 }

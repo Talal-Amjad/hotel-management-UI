@@ -11,6 +11,7 @@ import { Room } from '../../../models/room.model';
 export class RoomDetailsComponent implements OnInit {
   room: Room | null = null;
   loading = true;
+  errorMessage = '';
 
   constructor(
     private roomService: RoomService,
@@ -27,13 +28,17 @@ export class RoomDetailsComponent implements OnInit {
 
   loadRoom(id: number): void {
     this.loading = true;
+    this.errorMessage = '';
+    
     this.roomService.getRoomById(id).subscribe({
       next: (data) => {
-        this.room = data || null;
+        console.log('✅ Room details loaded:', data);
+        this.room = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading room:', error);
+        console.error('❌ Error loading room:', error);
+        this.errorMessage = error.message;
         this.loading = false;
       }
     });
@@ -48,12 +53,14 @@ export class RoomDetailsComponent implements OnInit {
   deleteRoom(): void {
     if (this.room?.id && confirm('Are you sure you want to delete this room?')) {
       this.roomService.deleteRoom(this.room.id).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('✅ Room deleted:', response);
           alert('Room deleted successfully!');
           this.router.navigate(['/rooms']);
         },
         error: (error) => {
-          console.error('Error deleting room:', error);
+          console.error('❌ Error deleting room:', error);
+          alert('Error: ' + error.message);
         }
       });
     }

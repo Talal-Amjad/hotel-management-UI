@@ -14,16 +14,17 @@ export class StaffFormComponent implements OnInit {
     lastName: '',
     email: '',
     phone: '',
-    role: 'RECEPTIONIST',
-    department: '',
-    joinDate: new Date().toISOString().split('T')[0],
-    salary: 0,
-    status: 'ACTIVE'
+    role: 'Receptionist',
+    hireDate: new Date().toISOString().split('T')[0]
   };
 
   isEditMode = false;
   staffId: number | null = null;
+  loading = false;
   submitted = false;
+  errorMessage = '';
+
+  roles = ['Manager', 'Receptionist', 'Housekeeper', 'Maintenance', 'Chef', 'Security'];
 
   constructor(
     private staffService: StaffService,
@@ -42,36 +43,53 @@ export class StaffFormComponent implements OnInit {
   }
 
   loadStaff(id: number): void {
+    this.loading = true;
     this.staffService.getStaffById(id).subscribe({
       next: (data) => {
-        if (data) {
-          this.staff = data;
-        }
+        this.staff = data;
+        this.loading = false;
+      },
+      error: (error) => {
+        this.errorMessage = error.message;
+        this.loading = false;
       }
     });
   }
 
   onSubmit(): void {
     this.submitted = true;
+    this.errorMessage = '';
+    this.loading = true;
+
+    // Build payload without `hireDate` so backend will set it automatically
+    const payload: any = {
+      firstName: this.staff.firstName,
+      lastName: this.staff.lastName,
+      email: this.staff.email,
+      phone: this.staff.phone,
+      role: this.staff.role
+    };
 
     if (this.isEditMode && this.staffId) {
-      this.staffService.updateStaff(this.staffId, this.staff).subscribe({
+      this.staffService.updateStaff(this.staffId, payload).subscribe({
         next: () => {
           alert('Staff updated successfully!');
           this.router.navigate(['/staff']);
         },
         error: (error) => {
-          console.error('Error updating staff:', error);
+          this.errorMessage = error.message;
+          this.loading = false;
         }
       });
     } else {
-      this.staffService.createStaff(this.staff).subscribe({
+      this.staffService.createStaff(payload).subscribe({
         next: () => {
           alert('Staff created successfully!');
           this.router.navigate(['/staff']);
         },
         error: (error) => {
-          console.error('Error creating staff:', error);
+          this.errorMessage = error.message;
+          this.loading = false;
         }
       });
     }

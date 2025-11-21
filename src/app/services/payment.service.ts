@@ -1,93 +1,108 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, delay } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 import { Payment } from '../models/payment.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PaymentService {
-  private payments: Payment[] = [
-    {
-      id: 1,
-      bookingId: 1,
-      amount: 599.96,
-      paymentMethod: 'CREDIT_CARD',
-      paymentStatus: 'COMPLETED',
-      transactionId: 'TXN001234',
-      paymentDate: '2024-05-20'
-    },
-    {
-      id: 2,
-      bookingId: 2,
-      amount: 1499.95,
-      paymentMethod: 'ONLINE',
-      paymentStatus: 'PENDING',
-      transactionId: 'TXN001235',
-      paymentDate: '2024-05-22'
-    },
-    {
-      id: 3,
-      bookingId: 3,
-      amount: 299.97,
-      paymentMethod: 'CASH',
-      paymentStatus: 'COMPLETED',
-      transactionId: 'TXN001236',
-      paymentDate: '2024-05-25'
-    },
-    {
-      id: 4,
-      bookingId: 4,
-      amount: 2999.95,
-      paymentMethod: 'DEBIT_CARD',
-      paymentStatus: 'COMPLETED',
-      transactionId: 'TXN001237',
-      paymentDate: '2024-05-25'
-    },
-    {
-      id: 5,
-      bookingId: 5,
-      amount: 299.97,
-      paymentMethod: 'ONLINE',
-      paymentStatus: 'REFUNDED',
-      transactionId: 'TXN001238',
-      paymentDate: '2024-05-18'
-    }
-  ];
+  private apiUrl = `${environment.apiUrl}/payments`;
 
-  private nextId = 6;
-
-  constructor() { }
+  constructor(private http: HttpClient) {
+    console.log('🔧 PaymentService initialized');
+    console.log('🌐 API URL:', this.apiUrl);
+  }
 
   getAllPayments(): Observable<Payment[]> {
-    return of(this.payments).pipe(delay(500));
+    console.log('📡 GET all payments');
+    return this.http.get<Payment[]>(this.apiUrl).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  getPaymentById(id: number): Observable<Payment | undefined> {
-    const payment = this.payments.find(p => p.id === id);
-    return of(payment).pipe(delay(500));
+  getPaymentById(id: number): Observable<Payment> {
+    console.log('📡 GET payment by ID:', id);
+    return this.http.get<Payment>(`${this.apiUrl}/${id}`).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  createPayment(payment: Payment): Observable<Payment> {
-    const newPayment = { ...payment, id: this.nextId++ };
-    this.payments.push(newPayment);
-    return of(newPayment).pipe(delay(500));
+  getPaymentByBooking(bookingId: number): Observable<Payment> {
+    console.log('📡 GET payment by booking:', bookingId);
+    return this.http.get<Payment>(`${this.apiUrl}/booking/${bookingId}`).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  updatePayment(id: number, payment: Payment): Observable<Payment> {
-    const index = this.payments.findIndex(p => p.id === id);
-    if (index !== -1) {
-      this.payments[index] = { ...payment, id };
-      return of(this.payments[index]).pipe(delay(500));
+  getPaymentByTransaction(transactionId: string): Observable<Payment> {
+    console.log('📡 GET payment by transaction:', transactionId);
+    return this.http.get<Payment>(`${this.apiUrl}/transaction?transactionId=${transactionId}`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  getPaymentsByStatus(status: string): Observable<Payment[]> {
+    console.log('📡 GET payments by status:', status);
+    return this.http.get<Payment[]>(`${this.apiUrl}/status/${status}`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  createPayment(payment: any): Observable<Payment> {
+    console.log('📡 POST create payment:', payment);
+    return this.http.post<Payment>(this.apiUrl, payment).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  updatePayment(id: number, payment: any): Observable<Payment> {
+    console.log('📡 PUT update payment:', id, payment);
+    return this.http.put<Payment>(`${this.apiUrl}/${id}`, payment).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  updatePaymentStatus(id: number, status: string): Observable<Payment> {
+    console.log('📡 PUT update payment status:', id, status);
+    return this.http.put<Payment>(`${this.apiUrl}/${id}/status?status=${status}`, {}).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  deletePayment(id: number): Observable<any> {
+    console.log('📡 DELETE payment:', id);
+    return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  private handleError(error: any) {
+    let errorMessage = 'An error occurred';
+    console.error('❌ Payment Service Error:', error);
+    
+    if (error.error instanceof ErrorEvent) {
+      errorMessage = `Error: ${error.error.message}`;
+    } else {
+      if (error.status === 404) {
+        errorMessage = error.error?.message || 'Payment not found';
+      } else if (error.status === 400) {
+        errorMessage = error.error?.message || 'Invalid payment data';
+      } else if (error.status === 401) {
+        errorMessage = 'Unauthorized. Please login again.';
+      } else if (error.status === 0) {
+        errorMessage = 'Cannot connect to server.';
+      } else if (error.error && typeof error.error === 'string') {
+        errorMessage = error.error;
+      } else if (error.error?.message) {
+        errorMessage = error.error.message;
+      } else {
+        errorMessage = `Error: ${error.message}`;
+      }
     }
-    return of(payment).pipe(delay(500));
-  }
-
-  deletePayment(id: number): Observable<boolean> {
-    const index = this.payments.findIndex(p => p.id === id);
-    if (index !== -1) {
-      this.payments.splice(index, 1);
-      return of(true).pipe(delay(500));
-    }
-    return of(false).pipe(delay(500));
+    
+    return throwError(() => new Error(errorMessage));
   }
 }

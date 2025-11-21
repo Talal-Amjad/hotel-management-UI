@@ -6,6 +6,12 @@
     </h1>
   </div>
 
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-circle"></i> {{errorMessage}}
+    <button type="button" class="btn-close" (click)="errorMessage=''"></button>
+  </div>
+
   <div class="row justify-content-center">
     <div class="col-lg-8">
       <div class="card">
@@ -13,7 +19,14 @@
           <h5 class="mb-0">Booking Details</h5>
         </div>
         <div class="card-body">
-          <form (ngSubmit)="onSubmit()" #bookingForm="ngForm">
+          <!-- Loading Spinner -->
+          <div *ngIf="loading && isEditMode" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+
+          <form *ngIf="!loading || !isEditMode" (ngSubmit)="onSubmit()" #bookingForm="ngForm">
             <div class="row">
               <div class="col-md-6 mb-3">
                 <label for="guestId" class="form-label">Select Guest *</label>
@@ -21,17 +34,18 @@
                   class="form-select"
                   id="guestId"
                   name="guestId"
-                  [(ngModel)]="booking.guestId"
+                  [(ngModel)]="booking.guest.id"
                   required
                   #guestId="ngModel"
+                  [disabled]="loading"
                 >
-                  <option value="0">Choose a guest...</option>
-                  <option *ngFor="let guest of guests" [value]="guest.id">
-                    {{guest.firstName}} {{guest.lastName}}
+                  <option [ngValue]="0">Choose a guest...</option>
+                  <option *ngFor="let guest of guests" [ngValue]="guest.id">
+                    {{guest.firstName}} {{guest.lastName}} - {{guest.email}}
                   </option>
                 </select>
                 <div *ngIf="guestId.invalid && submitted" class="text-danger">
-                  Please select a guest
+                  <small>Please select a guest</small>
                 </div>
               </div>
 
@@ -41,17 +55,19 @@
                   class="form-select"
                   id="roomId"
                   name="roomId"
-                  [(ngModel)]="booking.roomId"
+                  [(ngModel)]="booking.room.id"
                   required
                   #roomId="ngModel"
+                  (change)="calculateTotal()"
+                  [disabled]="loading"
                 >
-                  <option value="0">Choose a room...</option>
-                  <option *ngFor="let room of rooms" [value]="room.id">
-                    Room {{room.roomNumber}} - {{room.roomTypeName}}
+                  <option [ngValue]="0">Choose a room...</option>
+                  <option *ngFor="let room of rooms" [ngValue]="room.id">
+                    Room {{room.roomNumber}} - {{room.roomType?.typeName}} (${{room.roomType?.basePrice}}/night)
                   </option>
                 </select>
                 <div *ngIf="roomId.invalid && submitted" class="text-danger">
-                  Please select a room
+                  <small>Please select a room</small>
                 </div>
               </div>
             </div>
@@ -68,9 +84,10 @@
                   (change)="calculateTotal()"
                   required
                   #checkInDate="ngModel"
+                  [disabled]="loading"
                 />
                 <div *ngIf="checkInDate.invalid && submitted" class="text-danger">
-                  Check-in date is required
+                  <small>Check-in date is required</small>
                 </div>
               </div>
 
@@ -85,26 +102,30 @@
                   (change)="calculateTotal()"
                   required
                   #checkOutDate="ngModel"
+                  [disabled]="loading"
                 />
                 <div *ngIf="checkOutDate.invalid && submitted" class="text-danger">
-                  Check-out date is required
+                  <small>Check-out date is required</small>
                 </div>
               </div>
             </div>
 
             <div class="row">
               <div class="col-md-6 mb-3">
-                <label for="numberOfGuests" class="form-label">Number of Guests *</label>
+                <label for="totalAmount" class="form-label">Total Amount ($)</label>
                 <input
                   type="number"
                   class="form-control"
-                  id="numberOfGuests"
-                  name="numberOfGuests"
-                  [(ngModel)]="booking.numberOfGuests"
-                  min="1"
+                  id="totalAmount"
+                  name="totalAmount"
+                  [(ngModel)]="booking.totalAmount"
+                  step="0.01"
                   required
-                  #numberOfGuests="ngModel"
+                  #totalAmount="ngModel"
+                  [disabled]="loading"
+                  readonly
                 />
+                <small class="text-muted">Auto-calculated based on dates and room</small>
               </div>
 
               <div class="col-md-6 mb-3">
@@ -115,48 +136,28 @@
                   name="status"
                   [(ngModel)]="booking.status"
                   required
+                  [disabled]="loading"
                 >
-                  <option value="PENDING">Pending</option>
-                  <option value="CONFIRMED">Confirmed</option>
-                  <option value="CHECKED_IN">Checked In</option>
-                  <option value="CHECKED_OUT">Checked Out</option>
-                  <option value="CANCELLED">Cancelled</option>
+                  <option *ngFor="let status of bookingStatuses" [value]="status">
+                    {{status}}
+                  </option>
                 </select>
               </div>
             </div>
 
-            <div class="mb-3">
-              <label for="totalAmount" class="form-label">Total Amount ($)</label>
-              <input
-                type="number"
-                class="form-control"
-                id="totalAmount"
-                name="totalAmount"
-                [(ngModel)]="booking.totalAmount"
-                step="0.01"
-                required
-                #totalAmount="ngModel"
-              />
-            </div>
-
-            <div class="mb-3">
-              <label for="specialRequests" class="form-label">Special Requests</label>
-              <textarea
-                class="form-control"
-                id="specialRequests"
-                name="specialRequests"
-                rows="3"
-                [(ngModel)]="booking.specialRequests"
-              ></textarea>
-            </div>
-
             <div class="d-flex justify-content-end gap-2 mt-4">
-              <button type="button" class="btn btn-secondary" (click)="cancel()">
+              <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="loading">
                 <i class="bi bi-x-circle"></i> Cancel
               </button>
-              <button type="submit" class="btn btn-primary">
-                <i class="bi bi-check-circle"></i>
-                {{ isEditMode ? 'Update' : 'Create' }} Booking
+              <button type="submit" class="btn btn-primary" [disabled]="loading">
+                <span *ngIf="!loading">
+                  <i class="bi bi-check-circle"></i>
+                  {{ isEditMode ? 'Update' : 'Create' }} Booking
+                </span>
+                <span *ngIf="loading">
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  {{ isEditMode ? 'Updating...' : 'Creating...' }}
+                </span>
               </button>
             </div>
           </form>

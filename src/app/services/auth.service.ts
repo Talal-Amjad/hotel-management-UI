@@ -1,79 +1,165 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, delay, throwError } from 'rxjs';
-import { User } from '../models/user.model';
+import { HttpClient } from '@angular/common/http';
+import { Observable, BehaviorSubject, throwError } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
+
+// Response interfaces based on your backend
+interface LoginResponse {
+  token: string;
+  type: string;
+  id: number;
+  username: string;
+  email: string;
+  roles: string[];
+}
+
+interface RegisterResponse {
+  message: string;
+}
+
+interface User {
+  id: number;
+  username: string;
+  email: string;
+  roles: string[];
+  token: string;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private currentUser: User | null = null;
-  private users: User[] = [
-    {
-      id: 1,
-      username: 'admin',
-      email: 'admin@hotel.com',
-      password: 'admin123',
-      role: 'ADMIN'
-    },
-    {
-      id: 2,
-      username: 'staff',
-      email: 'staff@hotel.com',
-      password: 'staff123',
-      role: 'STAFF'
+  private apiUrl = `${environment.apiUrl}/auth`;
+  private currentUserSubject: BehaviorSubject<User | null>;
+  public currentUser: Observable<User | null>;
+
+  constructor(private http: HttpClient) {
+    // Load user from localStorage on service initialization
+    const storedUser = localStorage.getItem('currentUser');
+    this.currentUserSubject = new BehaviorSubject<User | null>(
+      storedUser ? JSON.parse(storedUser) : null
+    );
+    this.currentUser = this.currentUserSubject.asObservable();
+  }
+
+  // Get current user value
+  public get currentUserValue(): User | null {
+    return this.currentUserSubject.value;
+  }
+
+  // Register (Signup)
+  register(username: string, email: string, password: string): Observable<RegisterResponse> {
+    return this.http.post<RegisterResponse>(`${this.apiUrl}/register`, {
+      username,
+      email,
+      password
+    }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // Login (Signin)
+  login(username: string, password: string): Observable<User> {
+    return this.http.post<LoginResponse>(`${this.apiUrl}/login`, {
+      username,
+      password
+    }).pipe(
+      map(response => {
+        // Create user object
+        const user: User = {
+          id: response.id,
+          username: response.username,
+          email: response.email,
+          roles: response.roles,
+          token: response.token
+        };
+
+        // Store user in localStorage
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        
+        // Update current user
+        this.currentUserSubject.next(user);
+        
+        console.log('Login successful:', user);
+        return user;
+      }),
+      catchError(this.handleError)
+    );
+  }
+
+  // Logout
+  logout(): Observable<any> {
+    const token = this.getToken();
+    
+    if (!token) {
+      // If no token, just clear local data
+      this.clearLocalData();
+      return new Observable(observer => {
+        observer.next({ message: 'Logged out locally' });
+        observer.complete();
+      });
     }
-  ];
 
-  constructor() {
-    const savedUser = localStorage.getItem('currentUser');
-    if (savedUser) {
-      this.currentUser = JSON.parse(savedUser);
-    }
+    return this.http.post(`${this.apiUrl}/logout`, {}).pipe(
+      map(response => {
+        this.clearLocalData();
+        return response;
+      }),
+      catchError(error => {
+        // Even if API fails, clear local data
+        this.clearLocalData();
+        return throwError(() => error);
+      })
+    );
   }
 
-  login(email: string, password: string): Observable<User> {
-    const user = this.users.find(u => u.email === email && u.password === password);
-    
-    if (user) {
-      const loggedInUser = { ...user, token: 'dummy-token-' + Date.now() };
-      delete loggedInUser.password;
-      this.currentUser = loggedInUser;
-      localStorage.setItem('currentUser', JSON.stringify(loggedInUser));
-      return of(loggedInUser).pipe(delay(500));
-    }
-    
-    return throwError(() => new Error('Invalid credentials')).pipe(delay(500));
+  // Get user profile
+  getProfile(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/profile`).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  register(user: User): Observable<User> {
-    const existingUser = this.users.find(u => u.email === user.email);
-    
-    if (existingUser) {
-      return throwError(() => new Error('User already exists')).pipe(delay(500));
-    }
-    
-    const newUser = { 
-      ...user, 
-      id: this.users.length + 1,
-      role: 'USER'
-    };
-    this.users.push(newUser);
-    
-    const registeredUser = { ...newUser };
-    delete registeredUser.password;
-    return of(registeredUser).pipe(delay(500));
-  }
-
-  logout(): void {
-    this.currentUser = null;
-    localStorage.removeItem('currentUser');
-  }
-
-  getCurrentUser(): User | null {
-    return this.currentUser;
-  }
-
+  // Check if user is logged in
   isLoggedIn(): boolean {
-    return this.currentUser !== null;
+    return this.currentUserValue !== null && this.getToken() !== null;
+  }
+
+  // Get token
+  getToken(): string | null {
+    const user = this.currentUserValue;
+    return user ? user.token : null;
+  }
+
+  // Clear local data
+  private clearLocalData(): void {
+    localStorage.removeItem('currentUser');
+    this.currentUserSubject.next(null);
+    console.log('User logged out, local data cleared');
+  }
+
+  // Error handler
+  private handleError(error: any) {
+    let errorMessage = 'An error occurred';
+    
+    if (error.error instanceof ErrorEvent) {
+      // Client-side error
+      errorMessage = error.error.message;
+    } else if (error.error && error.error.message) {
+      // Backend error with message
+      errorMessage = error.error.message;
+    } else if (error.status === 401) {
+      errorMessage = 'Invalid username or password';
+    } else if (error.status === 409) {
+      errorMessage = 'Username or email already exists';
+    } else if (error.status === 0) {
+      errorMessage = 'Cannot connect to server. Please check if backend is running.';
+    } else {
+      errorMessage = `Error: ${error.message}`;
+    }
+    
+    console.error('Auth Service Error:', error);
+    return throwError(() => new Error(errorMessage));
   }
 }

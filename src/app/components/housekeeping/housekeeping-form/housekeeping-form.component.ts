@@ -3,7 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { HousekeepingService } from '../../../services/housekeeping.service';
 import { RoomService } from '../../../services/room.service';
 import { StaffService } from '../../../services/staff.service';
-import { HousekeepingTask } from '../../../models/housekeeping.model';
 import { Room } from '../../../models/room.model';
 import { Staff } from '../../../models/staff.model';
 
@@ -13,21 +12,22 @@ import { Staff } from '../../../models/staff.model';
   styleUrls: ['./housekeeping-form.component.css']
 })
 export class HousekeepingFormComponent implements OnInit {
-  task: HousekeepingTask = {
-    roomId: 0,
-    staffId: 0,
-    taskType: 'CLEANING',
+  task: any = {
     status: 'PENDING',
-    priority: 'MEDIUM',
-    assignedDate: new Date().toISOString().split('T')[0],
-    notes: ''
+    description: '',
+    room: { id: 0 },
+    staff: { id: 0 }
   };
 
   rooms: Room[] = [];
   staff: Staff[] = [];
   isEditMode = false;
   taskId: number | null = null;
+  loading = false;
   submitted = false;
+  errorMessage = '';
+
+  taskStatuses = ['PENDING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'];
 
   constructor(
     private housekeepingService: HousekeepingService,
@@ -67,17 +67,29 @@ export class HousekeepingFormComponent implements OnInit {
   }
 
   loadTask(id: number): void {
+    this.loading = true;
     this.housekeepingService.getTaskById(id).subscribe({
       next: (data) => {
-        if (data) {
-          this.task = data;
-        }
+        this.task = {
+          taskDate: data.taskDate,
+          status: data.status,
+          description: data.description,
+          room: { id: data.room?.id || 0 },
+          staff: { id: data.staff?.id || 0 }
+        };
+        this.loading = false;
+      },
+      error: (error) => {
+        this.errorMessage = error.message;
+        this.loading = false;
       }
     });
   }
 
   onSubmit(): void {
     this.submitted = true;
+    this.errorMessage = '';
+    this.loading = true;
 
     if (this.isEditMode && this.taskId) {
       this.housekeepingService.updateTask(this.taskId, this.task).subscribe({
@@ -86,7 +98,8 @@ export class HousekeepingFormComponent implements OnInit {
           this.router.navigate(['/housekeeping']);
         },
         error: (error) => {
-          console.error('Error updating task:', error);
+          this.errorMessage = error.message;
+          this.loading = false;
         }
       });
     } else {
@@ -96,7 +109,8 @@ export class HousekeepingFormComponent implements OnInit {
           this.router.navigate(['/housekeeping']);
         },
         error: (error) => {
-          console.error('Error creating task:', error);
+          this.errorMessage = error.message;
+          this.loading = false;
         }
       });
     }

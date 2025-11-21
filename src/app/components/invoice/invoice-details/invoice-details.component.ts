@@ -11,6 +11,7 @@ import { Invoice } from '../../../models/invoice.model';
 export class InvoiceDetailsComponent implements OnInit {
   invoice: Invoice | null = null;
   loading = true;
+  errorMessage = '';
 
   constructor(
     private invoiceService: InvoiceService,
@@ -27,13 +28,17 @@ export class InvoiceDetailsComponent implements OnInit {
 
   loadInvoice(id: number): void {
     this.loading = true;
+    this.errorMessage = '';
+    
     this.invoiceService.getInvoiceById(id).subscribe({
       next: (data) => {
-        this.invoice = data || null;
+        console.log('✅ Invoice loaded:', data);
+        this.invoice = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading invoice:', error);
+        console.error('❌ Error loading invoice:', error);
+        this.errorMessage = error.message;
         this.loading = false;
       }
     });
@@ -51,7 +56,7 @@ export class InvoiceDetailsComponent implements OnInit {
           this.router.navigate(['/invoices']);
         },
         error: (error) => {
-          console.error('Error deleting invoice:', error);
+          alert('Error: ' + error.message);
         }
       });
     }
@@ -59,5 +64,10 @@ export class InvoiceDetailsComponent implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/invoices']);
+  }
+
+  getGrandTotal(): number {
+    if (!this.invoice) return 0;
+    return this.invoice.totalAmount + this.invoice.taxAmount - this.invoice.discountAmount;
   }
 }

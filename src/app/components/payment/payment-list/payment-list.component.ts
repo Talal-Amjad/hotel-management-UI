@@ -14,6 +14,7 @@ export class PaymentListComponent implements OnInit {
   searchTerm: string = '';
   statusFilter: string = 'ALL';
   loading = true;
+  errorMessage = '';
 
   constructor(
     private paymentService: PaymentService,
@@ -26,14 +27,18 @@ export class PaymentListComponent implements OnInit {
 
   loadPayments(): void {
     this.loading = true;
+    this.errorMessage = '';
+    
     this.paymentService.getAllPayments().subscribe({
       next: (data) => {
+        console.log('✅ Payments loaded:', data);
         this.payments = data;
         this.filteredPayments = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading payments:', error);
+        console.error('❌ Error loading payments:', error);
+        this.errorMessage = error.message;
         this.loading = false;
       }
     });
@@ -64,11 +69,14 @@ export class PaymentListComponent implements OnInit {
   deletePayment(id: number): void {
     if (confirm('Are you sure you want to delete this payment?')) {
       this.paymentService.deletePayment(id).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('✅ Payment deleted:', response);
+          alert('Payment deleted successfully!');
           this.loadPayments();
         },
         error: (error) => {
-          console.error('Error deleting payment:', error);
+          console.error('❌ Error deleting payment:', error);
+          alert('Error: ' + error.message);
         }
       });
     }

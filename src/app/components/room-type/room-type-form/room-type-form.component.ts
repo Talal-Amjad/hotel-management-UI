@@ -13,12 +13,14 @@ export class RoomTypeFormComponent implements OnInit {
     typeName: '',
     description: '',
     basePrice: 0,
-    capacity: 1
+    maxOccupancy: 1
   };
 
   isEditMode = false;
   roomTypeId: number | null = null;
+  loading = false;
   submitted = false;
+  errorMessage = '';
 
   constructor(
     private roomTypeService: RoomTypeService,
@@ -37,39 +39,52 @@ export class RoomTypeFormComponent implements OnInit {
   }
 
   loadRoomType(id: number): void {
+    this.loading = true;
     this.roomTypeService.getRoomTypeById(id).subscribe({
       next: (data) => {
-        if (data) {
-          this.roomType = data;
-        }
+        console.log('✅ Room type loaded:', data);
+        this.roomType = data;
+        this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading room type:', error);
+        console.error('❌ Error loading room type:', error);
+        this.errorMessage = error.message;
+        this.loading = false;
       }
     });
   }
 
   onSubmit(): void {
     this.submitted = true;
+    this.errorMessage = '';
+    this.loading = true;
 
     if (this.isEditMode && this.roomTypeId) {
+      // UPDATE
       this.roomTypeService.updateRoomType(this.roomTypeId, this.roomType).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('✅ Room type updated:', response);
           alert('Room type updated successfully!');
           this.router.navigate(['/room-types']);
         },
         error: (error) => {
-          console.error('Error updating room type:', error);
+          console.error('❌ Error updating room type:', error);
+          this.errorMessage = error.message;
+          this.loading = false;
         }
       });
     } else {
+      // CREATE
       this.roomTypeService.createRoomType(this.roomType).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('✅ Room type created:', response);
           alert('Room type created successfully!');
           this.router.navigate(['/room-types']);
         },
         error: (error) => {
-          console.error('Error creating room type:', error);
+          console.error('❌ Error creating room type:', error);
+          this.errorMessage = error.message;
+          this.loading = false;
         }
       });
     }

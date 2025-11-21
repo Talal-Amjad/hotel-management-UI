@@ -1,113 +1,99 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, delay } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 import { Guest } from '../models/guest.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GuestService {
-  private guests: Guest[] = [
-    {
-      id: 1,
-      firstName: 'John',
-      lastName: 'Doe',
-      email: 'john.doe@example.com',
-      phone: '+1234567890',
-      address: '123 Main St',
-      city: 'New York',
-      country: 'USA',
-      passportNumber: 'AB123456',
-      dateOfBirth: '1990-05-15',
-      createdAt: '2024-01-15'
-    },
-    {
-      id: 2,
-      firstName: 'Jane',
-      lastName: 'Smith',
-      email: 'jane.smith@example.com',
-      phone: '+1234567891',
-      address: '456 Oak Ave',
-      city: 'Los Angeles',
-      country: 'USA',
-      passportNumber: 'CD789012',
-      dateOfBirth: '1985-08-22',
-      createdAt: '2024-01-16'
-    },
-    {
-      id: 3,
-      firstName: 'Michael',
-      lastName: 'Johnson',
-      email: 'michael.j@example.com',
-      phone: '+1234567892',
-      address: '789 Pine Rd',
-      city: 'Chicago',
-      country: 'USA',
-      passportNumber: 'EF345678',
-      dateOfBirth: '1992-03-10',
-      createdAt: '2024-01-17'
-    },
-    {
-      id: 4,
-      firstName: 'Emily',
-      lastName: 'Brown',
-      email: 'emily.b@example.com',
-      phone: '+1234567893',
-      address: '321 Elm St',
-      city: 'Houston',
-      country: 'USA',
-      passportNumber: 'GH901234',
-      dateOfBirth: '1988-11-30',
-      createdAt: '2024-01-18'
-    },
-    {
-      id: 5,
-      firstName: 'David',
-      lastName: 'Wilson',
-      email: 'david.w@example.com',
-      phone: '+1234567894',
-      address: '654 Maple Dr',
-      city: 'Phoenix',
-      country: 'USA',
-      passportNumber: 'IJ567890',
-      dateOfBirth: '1995-07-25',
-      createdAt: '2024-01-19'
-    }
-  ];
+  private apiUrl = `${environment.apiUrl}/guests`;
 
-  private nextId = 6;
+  constructor(private http: HttpClient) {
+    console.log('🔧 GuestService initialized');
+    console.log('🌐 API URL:', this.apiUrl);
+  }
 
-  constructor() { }
-
+  // GET ALL GUESTS
   getAllGuests(): Observable<Guest[]> {
-    return of(this.guests).pipe(delay(500));
+    console.log('📡 GET all guests');
+    return this.http.get<Guest[]>(this.apiUrl).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  getGuestById(id: number): Observable<Guest | undefined> {
-    const guest = this.guests.find(g => g.id === id);
-    return of(guest).pipe(delay(500));
+  // GET GUEST BY ID
+  getGuestById(id: number): Observable<Guest> {
+    console.log('📡 GET guest by ID:', id);
+    return this.http.get<Guest>(`${this.apiUrl}/${id}`).pipe(
+      catchError(this.handleError)
+    );
   }
 
+  // GET GUEST BY EMAIL
+  getGuestByEmail(email: string): Observable<Guest> {
+    console.log('📡 GET guest by email:', email);
+    return this.http.get<Guest>(`${this.apiUrl}/email?email=${email}`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // CREATE GUEST
   createGuest(guest: Guest): Observable<Guest> {
-    const newGuest = { ...guest, id: this.nextId++, createdAt: new Date().toISOString() };
-    this.guests.push(newGuest);
-    return of(newGuest).pipe(delay(500));
+    console.log('📡 POST create guest:', guest);
+    return this.http.post<Guest>(this.apiUrl, guest).pipe(
+      catchError(this.handleError)
+    );
   }
 
+  // UPDATE GUEST
   updateGuest(id: number, guest: Guest): Observable<Guest> {
-    const index = this.guests.findIndex(g => g.id === id);
-    if (index !== -1) {
-      this.guests[index] = { ...guest, id };
-      return of(this.guests[index]).pipe(delay(500));
-    }
-    return of(guest).pipe(delay(500));
+    console.log('📡 PUT update guest:', id, guest);
+    return this.http.put<Guest>(`${this.apiUrl}/${id}`, guest).pipe(
+      catchError(this.handleError)
+    );
   }
 
-  deleteGuest(id: number): Observable<boolean> {
-    const index = this.guests.findIndex(g => g.id === id);
-    if (index !== -1) {
-      this.guests.splice(index, 1);
-      return of(true).pipe(delay(500));
+  // DELETE GUEST
+  deleteGuest(id: number): Observable<any> {
+    console.log('📡 DELETE guest:', id);
+    return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // ERROR HANDLER
+  private handleError(error: any) {
+    let errorMessage = 'An error occurred';
+    
+    console.error('❌ Guest Service Error:', error);
+    
+    if (error.error instanceof ErrorEvent) {
+      // Client-side error
+      errorMessage = `Error: ${error.error.message}`;
+    } else {
+      // Server-side error
+      if (error.status === 404) {
+        errorMessage = error.error?.message || 'Guest not found';
+      } else if (error.status === 409) {
+        errorMessage = error.error?.message || 'Guest already exists with this email';
+      } else if (error.status === 400) {
+        errorMessage = error.error?.message || 'Invalid guest data';
+      } else if (error.status === 401) {
+        errorMessage = 'Unauthorized. Please login again.';
+      } else if (error.status === 0) {
+        errorMessage = 'Cannot connect to server. Please check if backend is running.';
+      } else if (error.error && typeof error.error === 'string') {
+        errorMessage = error.error;
+      } else if (error.error?.message) {
+        errorMessage = error.error.message;
+      } else {
+        errorMessage = `Error: ${error.message}`;
+      }
     }
-    return of(false).pipe(delay(500));
+    
+    return throwError(() => new Error(errorMessage));
   }
 }

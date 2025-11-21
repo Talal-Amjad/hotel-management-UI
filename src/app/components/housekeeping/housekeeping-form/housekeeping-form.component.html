@@ -1,150 +1,85 @@
 <div class="container page-container">
   <div class="page-header">
-    <h1>
-      <i class="bi bi-tools"></i>
-      {{ isEditMode ? 'Edit Task' : 'New Housekeeping Task' }}
-    </h1>
+    <h1><i class="bi bi-tools"></i> {{ isEditMode ? 'Edit Task' : 'New Housekeeping Task' }}</h1>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-circle"></i> {{errorMessage}}
+    <button type="button" class="btn-close" (click)="errorMessage=''"></button>
   </div>
 
   <div class="row justify-content-center">
     <div class="col-lg-6">
       <div class="card">
-        <div class="card-header">
-          <h5 class="mb-0">Task Details</h5>
-        </div>
+        <div class="card-header"><h5 class="mb-0">Task Details</h5></div>
         <div class="card-body">
-          <form (ngSubmit)="onSubmit()" #taskForm="ngForm">
+          <div *ngIf="loading && isEditMode" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+          </div>
+
+          <form *ngIf="!loading || !isEditMode" (ngSubmit)="onSubmit()" #taskForm="ngForm">
             <div class="mb-3">
               <label for="roomId" class="form-label">Room *</label>
-              <select
-                class="form-select"
-                id="roomId"
-                name="roomId"
-                [(ngModel)]="task.roomId"
-                required
-                #roomId="ngModel"
-              >
+              <select class="form-select" id="roomId" name="roomId"
+                [(ngModel)]="task.room.id" required #roomId="ngModel" [disabled]="loading">
                 <option value="0">Select a room...</option>
                 <option *ngFor="let room of rooms" [value]="room.id">
-                  Room {{room.roomNumber}} ({{room.roomTypeName}})
+                  Room {{room.roomNumber}} ({{room.roomType?.typeName}})
                 </option>
               </select>
               <div *ngIf="roomId.invalid && submitted" class="text-danger">
-                Please select a room
+                <small>Please select a room</small>
               </div>
             </div>
 
             <div class="mb-3">
               <label for="staffId" class="form-label">Assign to Staff *</label>
-              <select
-                class="form-select"
-                id="staffId"
-                name="staffId"
-                [(ngModel)]="task.staffId"
-                required
-                #staffId="ngModel"
-              >
+              <select class="form-select" id="staffId" name="staffId"
+                [(ngModel)]="task.staff.id" required #staffId="ngModel" [disabled]="loading">
                 <option value="0">Select staff...</option>
                 <option *ngFor="let s of staff" [value]="s.id">
                   {{s.firstName}} {{s.lastName}} ({{s.role}})
                 </option>
               </select>
               <div *ngIf="staffId.invalid && submitted" class="text-danger">
-                Please select a staff member
+                <small>Please select a staff member</small>
               </div>
             </div>
 
             <div class="mb-3">
-              <label for="taskType" class="form-label">Task Type *</label>
-              <select
-                class="form-select"
-                id="taskType"
-                name="taskType"
-                [(ngModel)]="task.taskType"
-                required
-              >
-                <option value="CLEANING">Cleaning</option>
-                <option value="MAINTENANCE">Maintenance</option>
-                <option value="INSPECTION">Inspection</option>
-                <option value="LAUNDRY">Laundry</option>
+              <label for="description" class="form-label">Description *</label>
+              <textarea class="form-control" id="description" name="description" rows="3"
+                [(ngModel)]="task.description" required #description="ngModel" [disabled]="loading"
+                placeholder="Describe the task..."></textarea>
+              <div *ngIf="description.invalid && submitted" class="text-danger">
+                <small>Description is required</small>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="taskDate" class="form-label">Task Date *</label>
+              <input type="date" class="form-control" id="taskDate" name="taskDate"
+                [(ngModel)]="task.taskDate" required #taskDate="ngModel" [disabled]="loading" />
+              <div *ngIf="taskDate.invalid && submitted" class="text-danger">
+                <small>Task date is required</small>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="status" class="form-label">Status *</label>
+              <select class="form-select" id="status" name="status"
+                [(ngModel)]="task.status" required [disabled]="loading">
+                <option *ngFor="let status of taskStatuses" [value]="status">{{status}}</option>
               </select>
             </div>
 
-            <div class="row">
-              <div class="col-md-6 mb-3">
-                <label for="status" class="form-label">Status *</label>
-                <select
-                  class="form-select"
-                  id="status"
-                  name="status"
-                  [(ngModel)]="task.status"
-                  required
-                >
-                  <option value="PENDING">Pending</option>
-                  <option value="IN_PROGRESS">In Progress</option>
-                  <option value="COMPLETED">Completed</option>
-                  <option value="CANCELLED">Cancelled</option>
-                </select>
-              </div>
-
-              <div class="col-md-6 mb-3">
-                <label for="priority" class="form-label">Priority *</label>
-                <select
-                  class="form-select"
-                  id="priority"
-                  name="priority"
-                  [(ngModel)]="task.priority"
-                  required
-                >
-                  <option value="LOW">Low</option>
-                  <option value="MEDIUM">Medium</option>
-                  <option value="HIGH">High</option>
-                  <option value="URGENT">Urgent</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label for="assignedDate" class="form-label">Assigned Date *</label>
-              <input
-                type="date"
-                class="form-control"
-                id="assignedDate"
-                name="assignedDate"
-                [(ngModel)]="task.assignedDate"
-                required
-              />
-            </div>
-
-            <div class="mb-3" *ngIf="task.status === 'COMPLETED'">
-              <label for="completedDate" class="form-label">Completed Date</label>
-              <input
-                type="date"
-                class="form-control"
-                id="completedDate"
-                name="completedDate"
-                [(ngModel)]="task.completedDate"
-              />
-            </div>
-
-            <div class="mb-3">
-              <label for="notes" class="form-label">Notes</label>
-              <textarea
-                class="form-control"
-                id="notes"
-                name="notes"
-                rows="3"
-                [(ngModel)]="task.notes"
-              ></textarea>
-            </div>
-
             <div class="d-flex justify-content-end gap-2 mt-4">
-              <button type="button" class="btn btn-secondary" (click)="cancel()">
+              <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="loading">
                 <i class="bi bi-x-circle"></i> Cancel
               </button>
-              <button type="submit" class="btn btn-primary">
-                <i class="bi bi-check-circle"></i>
-                {{ isEditMode ? 'Update' : 'Create' }} Task
+              <button type="submit" class="btn btn-primary" [disabled]="loading">
+                <span *ngIf="!loading"><i class="bi bi-check-circle"></i> {{ isEditMode ? 'Update' : 'Create' }} Task</span>
+                <span *ngIf="loading"><span class="spinner-border spinner-border-sm me-2"></span> {{ isEditMode ? 'Updating...' : 'Creating...' }}</span>
               </button>
             </div>
           </form>

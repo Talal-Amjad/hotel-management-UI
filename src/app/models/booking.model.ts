@@ -1,14 +1,23 @@
 export interface Booking {
   id?: number;
-  guestId: number;
-  guestName?: string;
-  roomId: number;
-  roomNumber?: string;
   checkInDate: string;
   checkOutDate: string;
-  numberOfGuests: number;
   totalAmount: number;
   status: 'PENDING' | 'CONFIRMED' | 'CHECKED_IN' | 'CHECKED_OUT' | 'CANCELLED';
-  specialRequests?: string;
+  guest?: {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email?: string;
+  };
+  room?: {
+    id: number;
+    roomNumber: string;
+    roomType?: {
+      typeName: string;
+      basePrice: number;
+    };
+  };
   createdAt?: string;
+  updatedAt?: string;
 }

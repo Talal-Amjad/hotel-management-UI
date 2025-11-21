@@ -6,14 +6,28 @@
     </h1>
   </div>
 
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-circle"></i> {{errorMessage}}
+    <button type="button" class="btn-close" (click)="errorMessage=''"></button>
+  </div>
+
   <div class="row justify-content-center">
-    <div class="col-lg-6">
+    <div class="col-lg-8">
       <div class="card">
         <div class="card-header">
           <h5 class="mb-0">Room Information</h5>
         </div>
         <div class="card-body">
-          <form (ngSubmit)="onSubmit()" #roomForm="ngForm">
+          <!-- Loading Spinner -->
+          <div *ngIf="loading && isEditMode" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+
+          <form *ngIf="!loading || !isEditMode" (ngSubmit)="onSubmit()" #roomForm="ngForm">
+            <!-- Room Number -->
             <div class="mb-3">
               <label for="roomNumber" class="form-label">Room Number *</label>
               <input
@@ -24,46 +38,37 @@
                 [(ngModel)]="room.roomNumber"
                 required
                 #roomNumber="ngModel"
+                [disabled]="loading"
+                placeholder="e.g., 101, 201A"
               />
               <div *ngIf="roomNumber.invalid && submitted" class="text-danger">
-                Room number is required
+                <small>Room number is required</small>
               </div>
             </div>
 
+            <!-- Room Type -->
             <div class="mb-3">
               <label for="roomTypeId" class="form-label">Room Type *</label>
               <select
                 class="form-select"
                 id="roomTypeId"
                 name="roomTypeId"
-                [(ngModel)]="room.roomTypeId"
+                [(ngModel)]="room.roomType.id"
                 required
                 #roomTypeId="ngModel"
+                [disabled]="loading"
               >
                 <option value="0">Select a room type...</option>
                 <option *ngFor="let type of roomTypes" [value]="type.id">
-                  {{type.typeName}} - ${{type.basePrice}}/night
+                  {{type.typeName}} - ${{type.basePrice}}/night ({{type.maxOccupancy}} guests)
                 </option>
               </select>
               <div *ngIf="roomTypeId.invalid && submitted" class="text-danger">
-                Please select a room type
+                <small>Please select a room type</small>
               </div>
             </div>
 
-            <div class="mb-3">
-              <label for="floor" class="form-label">Floor *</label>
-              <input
-                type="number"
-                class="form-control"
-                id="floor"
-                name="floor"
-                [(ngModel)]="room.floor"
-                min="1"
-                required
-                #floor="ngModel"
-              />
-            </div>
-
+            <!-- Status -->
             <div class="mb-3">
               <label for="status" class="form-label">Status *</label>
               <select
@@ -72,21 +77,76 @@
                 name="status"
                 [(ngModel)]="room.status"
                 required
+                [disabled]="loading"
               >
-                <option value="AVAILABLE">Available</option>
-                <option value="OCCUPIED">Occupied</option>
-                <option value="MAINTENANCE">Maintenance</option>
-                <option value="RESERVED">Reserved</option>
+                <option *ngFor="let status of roomStatuses" [value]="status">
+                  {{status}}
+                </option>
               </select>
             </div>
 
+            <!-- Amenities Section -->
+            <div class="mb-4">
+              <label class="form-label">
+                <i class="bi bi-stars"></i> Room Amenities
+              </label>
+              <div class="card">
+                <div class="card-body">
+                  <!-- Loading amenities -->
+                  <div *ngIf="allAmenities.length === 0" class="text-center py-3">
+                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                    <p class="text-muted mt-2 mb-0">Loading amenities...</p>
+                  </div>
+
+                  <!-- Amenities List -->
+                  <div *ngIf="allAmenities.length > 0" class="row">
+                    <div class="col-md-6 mb-2" *ngFor="let amenity of allAmenities">
+                      <div class="form-check amenity-checkbox">
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          [id]="'amenity-' + amenity.id"
+                          [checked]="isAmenitySelected(amenity.id!)"
+                          (change)="toggleAmenity(amenity.id!)"
+                          [disabled]="loading"
+                        />
+                        <label class="form-check-label" [for]="'amenity-' + amenity.id">
+                          <i class="bi bi-check-circle-fill text-success me-1" 
+                             *ngIf="isAmenitySelected(amenity.id!)"></i>
+                          <i class="bi bi-circle me-1" 
+                             *ngIf="!isAmenitySelected(amenity.id!)"></i>
+                          <strong>{{amenity.amenityName}}</strong>
+                          <br>
+                          <small class="text-muted">{{amenity.description}}</small>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Selected Count -->
+                  <div *ngIf="selectedAmenityIds.length > 0" class="mt-3">
+                    <div class="alert alert-info mb-0">
+                      <i class="bi bi-info-circle"></i> 
+                      <strong>{{selectedAmenityIds.length}}</strong> amenity/amenities selected
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <div class="d-flex justify-content-end gap-2 mt-4">
-              <button type="button" class="btn btn-secondary" (click)="cancel()">
+              <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="loading">
                 <i class="bi bi-x-circle"></i> Cancel
               </button>
-              <button type="submit" class="btn btn-primary">
-                <i class="bi bi-check-circle"></i>
-                {{ isEditMode ? 'Update' : 'Create' }} Room
+              <button type="submit" class="btn btn-primary" [disabled]="loading">
+                <span *ngIf="!loading">
+                  <i class="bi bi-check-circle"></i>
+                  {{ isEditMode ? 'Update' : 'Create' }} Room
+                </span>
+                <span *ngIf="loading">
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  {{ isEditMode ? 'Updating...' : 'Creating...' }}
+                </span>
               </button>
             </div>
           </form>

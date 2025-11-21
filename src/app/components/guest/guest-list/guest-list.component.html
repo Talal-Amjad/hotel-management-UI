@@ -11,6 +11,12 @@
     </div>
   </div>
 
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-circle"></i> {{errorMessage}}
+    <button type="button" class="btn-close" (click)="errorMessage=''"></button>
+  </div>
+
   <!-- Search Bar -->
   <div class="card mb-4">
     <div class="card-body">
@@ -54,8 +60,7 @@
               <th>Name</th>
               <th>Email</th>
               <th>Phone</th>
-              <th>City</th>
-              <th>Country</th>
+              <th>Address</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -65,8 +70,7 @@
               <td>{{guest.firstName}} {{guest.lastName}}</td>
               <td>{{guest.email}}</td>
               <td>{{guest.phone}}</td>
-              <td>{{guest.city}}</td>
-              <td>{{guest.country}}</td>
+              <td>{{guest.address}}</td>
               <td>
                 <div class="action-buttons">
                   <button
@@ -93,7 +97,7 @@
           </tbody>
         </table>
 
-        <div *ngIf="filteredGuests.length === 0" class="text-center py-5 text-muted">
+        <div *ngIf="filteredGuests.length === 0 && !loading" class="text-center py-5 text-muted">
           <i class="bi bi-inbox" style="font-size: 3rem;"></i>
           <p class="mt-3">No guests found</p>
         </div>

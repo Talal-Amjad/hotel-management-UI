@@ -5,9 +5,7 @@ export interface Guest {
   email: string;
   phone: string;
   address: string;
-  city: string;
-  country: string;
-  passportNumber?: string;
-  dateOfBirth: string;
   createdAt?: string;
+  updatedAt?: string;
+  bookings?: any[];
 }

@@ -9,31 +9,40 @@
             <p class="text-muted">Hotel Management System</p>
           </div>
 
-          <div *ngIf="errorMessage" class="alert alert-danger">
+          <!-- Error Message -->
+          <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
             <i class="bi bi-exclamation-circle"></i> {{errorMessage}}
+            <button type="button" class="btn-close" (click)="errorMessage=''"></button>
+          </div>
+
+          <!-- Loading Spinner -->
+          <div *ngIf="loading" class="text-center mb-3">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
           </div>
 
           <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
             <div class="mb-3">
-              <label for="email" class="form-label">Email</label>
+              <label for="username" class="form-label">Username</label>
               <div class="input-group">
                 <span class="input-group-text">
-                  <i class="bi bi-envelope"></i>
+                  <i class="bi bi-person"></i>
                 </span>
                 <input
-                  type="email"
+                  type="text"
                   class="form-control"
-                  id="email"
-                  name="email"
-                  [(ngModel)]="credentials.email"
+                  id="username"
+                  name="username"
+                  [(ngModel)]="credentials.username"
                   required
-                  email
-                  #email="ngModel"
-                  placeholder="Enter your email"
+                  #username="ngModel"
+                  placeholder="Enter your username"
+                  [disabled]="loading"
                 />
               </div>
-              <div *ngIf="email.invalid && submitted" class="text-danger mt-1">
-                Valid email is required
+              <div *ngIf="username.invalid && submitted" class="text-danger mt-1">
+                <small>Username is required</small>
               </div>
             </div>
 
@@ -52,21 +61,28 @@
                   required
                   #password="ngModel"
                   placeholder="Enter your password"
+                  [disabled]="loading"
                 />
               </div>
               <div *ngIf="password.invalid && submitted" class="text-danger mt-1">
-                Password is required
+                <small>Password is required</small>
               </div>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 mb-3">
-              <i class="bi bi-box-arrow-in-right"></i> Login
+            <button type="submit" class="btn btn-primary w-100 mb-3" [disabled]="loading">
+              <span *ngIf="!loading">
+                <i class="bi bi-box-arrow-in-right"></i> Login
+              </span>
+              <span *ngIf="loading">
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Logging in...
+              </span>
             </button>
 
             <div class="text-center">
               <p class="mb-2 text-muted">Demo Credentials:</p>
               <small class="text-muted">
-                Email: admin&#64;hotel.com | Password: admin123
+                Username: admin | Password: admin123
               </small>
             </div>
 

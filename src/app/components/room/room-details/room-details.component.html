@@ -3,6 +3,12 @@
     <h1><i class="bi bi-door-open"></i> Room Details</h1>
   </div>
 
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-circle"></i> {{errorMessage}}
+    <button type="button" class="btn-close" (click)="errorMessage=''"></button>
+  </div>
+
   <!-- Loading -->
   <div *ngIf="loading" class="spinner-container">
     <div class="spinner-border text-primary" role="status">
@@ -43,23 +49,39 @@
 
           <hr>
 
-          <div class="row mb-3">
-            <div class="col-md-6">
+          <div class="row mb-3" *ngIf="room.roomType">
+            <div class="col-md-12">
               <p class="text-muted mb-1">Room Type</p>
-              <h6>{{room.roomTypeName}}</h6>
-            </div>
-            <div class="col-md-6">
-              <p class="text-muted mb-1">Floor</p>
-              <h6>Floor {{room.floor}}</h6>
+              <h6>{{room.roomType.typeName}}</h6>
+              <p class="text-muted small">{{room.roomType.description}}</p>
             </div>
           </div>
 
+          <div class="row mb-3" *ngIf="room.roomType">
+            <div class="col-md-6">
+              <p class="text-muted mb-1">Base Price</p>
+              <h6 class="text-success">${{room.roomType.basePrice}} per night</h6>
+            </div>
+            <div class="col-md-6">
+              <p class="text-muted mb-1">Max Occupancy</p>
+              <h6>{{room.roomType.maxOccupancy}} guest(s)</h6>
+            </div>
+          </div>
+
+          <hr>
+
           <div class="mb-3" *ngIf="room.amenities && room.amenities.length > 0">
-            <p class="text-muted mb-2">Amenities</p>
+            <p class="text-muted mb-2"><i class="bi bi-stars"></i> Amenities</p>
             <div class="d-flex flex-wrap gap-2">
               <span class="badge bg-info" *ngFor="let amenity of room.amenities">
-                <i class="{{amenity.icon}}"></i> {{amenity.name}}
+                <i class="bi bi-check-circle"></i> {{amenity.amenityName}}
               </span>
+            </div>
+          </div>
+
+          <div class="mb-3" *ngIf="!room.amenities || room.amenities.length === 0">
+            <div class="alert alert-warning">
+              <i class="bi bi-info-circle"></i> No amenities assigned to this room
             </div>
           </div>
 
@@ -74,7 +96,7 @@
   </div>
 
   <!-- Not Found -->
-  <div *ngIf="!loading && !room" class="alert alert-warning">
+  <div *ngIf="!loading && !room && !errorMessage" class="alert alert-warning">
     <i class="bi bi-exclamation-triangle"></i> Room not found
   </div>
 </div>

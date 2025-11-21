@@ -11,22 +11,19 @@
     </div>
   </div>
 
-  <!-- Filters -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-circle"></i> {{errorMessage}}
+    <button type="button" class="btn-close" (click)="errorMessage=''"></button>
+  </div>
+
   <div class="card mb-4">
     <div class="card-body">
       <div class="row g-3">
         <div class="col-md-6">
           <div class="input-group">
-            <span class="input-group-text">
-              <i class="bi bi-search"></i>
-            </span>
-            <input
-              type="text"
-              class="form-control"
-              placeholder="Search by room or staff..."
-              [(ngModel)]="searchTerm"
-              (input)="filterTasks()"
-            />
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" placeholder="Search by room, staff, or description..."
+              [(ngModel)]="searchTerm" (input)="filterTasks()" />
           </div>
         </div>
         <div class="col-md-4">
@@ -45,14 +42,10 @@
     </div>
   </div>
 
-  <!-- Loading -->
   <div *ngIf="loading" class="spinner-container">
-    <div class="spinner-border text-primary" role="status">
-      <span class="visually-hidden">Loading...</span>
-    </div>
+    <div class="spinner-border text-primary" role="status"></div>
   </div>
 
-  <!-- Tasks Table -->
   <div *ngIf="!loading" class="card">
     <div class="card-body">
       <div class="table-responsive">
@@ -61,43 +54,31 @@
             <tr>
               <th>ID</th>
               <th>Room</th>
-              <th>Task Type</th>
               <th>Staff</th>
-              <th>Priority</th>
+              <th>Description</th>
+              <th>Date</th>
               <th>Status</th>
-              <th>Assigned Date</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let task of filteredTasks">
               <td>#{{task.id}}</td>
-              <td>{{task.roomNumber}}</td>
-              <td>{{task.taskType}}</td>
-              <td>{{task.staffName}}</td>
-              <td>
-                <span class="badge" [ngClass]="getPriorityBadgeClass(task.priority)">
-                  {{task.priority}}
-                </span>
-              </td>
+              <td>{{task.room?.roomNumber}}</td>
+              <td>{{task.staff?.firstName}} {{task.staff?.lastName}}</td>
+              <td>{{task.description}}</td>
+              <td>{{task.taskDate | date}}</td>
               <td>
                 <span class="badge" [ngClass]="getStatusBadgeClass(task.status)">
                   {{task.status}}
                 </span>
               </td>
-              <td>{{task.assignedDate | date}}</td>
               <td>
                 <div class="action-buttons">
-                  <button
-                    class="btn btn-sm btn-warning"
-                    (click)="editTask(task.id!)"
-                    title="Edit">
+                  <button class="btn btn-sm btn-warning" (click)="editTask(task.id!)" title="Edit">
                     <i class="bi bi-pencil"></i>
                   </button>
-                  <button
-                    class="btn btn-sm btn-danger"
-                    (click)="deleteTask(task.id!)"
-                    title="Delete">
+                  <button class="btn btn-sm btn-danger" (click)="deleteTask(task.id!)" title="Delete">
                     <i class="bi bi-trash"></i>
                   </button>
                 </div>
@@ -105,8 +86,7 @@
             </tr>
           </tbody>
         </table>
-
-        <div *ngIf="filteredTasks.length === 0" class="text-center py-5 text-muted">
+        <div *ngIf="filteredTasks.length === 0 && !loading" class="text-center py-5 text-muted">
           <i class="bi bi-inbox" style="font-size: 3rem;"></i>
           <p class="mt-3">No tasks found</p>
         </div>

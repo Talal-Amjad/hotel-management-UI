@@ -6,6 +6,12 @@
     </h1>
   </div>
 
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-circle"></i> {{errorMessage}}
+    <button type="button" class="btn-close" (click)="errorMessage=''"></button>
+  </div>
+
   <div class="row justify-content-center">
     <div class="col-lg-6">
       <div class="card">
@@ -13,20 +19,39 @@
           <h5 class="mb-0">Amenity Information</h5>
         </div>
         <div class="card-body">
-          <form (ngSubmit)="onSubmit()" #amenityForm="ngForm">
+          <!-- Loading Spinner -->
+          <div *ngIf="loading && isEditMode" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+
+          <form *ngIf="!loading || !isEditMode" (ngSubmit)="onSubmit()" #amenityForm="ngForm">
             <div class="mb-3">
-              <label for="name" class="form-label">Amenity Name *</label>
+              <label for="amenityName" class="form-label">Amenity Name *</label>
               <input
                 type="text"
                 class="form-control"
-                id="name"
-                name="name"
-                [(ngModel)]="amenity.name"
+                id="amenityName"
+                name="amenityName"
+                [(ngModel)]="amenity.amenityName"
                 required
-                #name="ngModel"
+                minlength="2"
+                maxlength="100"
+                #amenityName="ngModel"
+                [disabled]="loading"
+                placeholder="e.g., WiFi, Air Conditioning"
+                list="commonAmenitiesList"
               />
-              <div *ngIf="name.invalid && submitted" class="text-danger">
-                Amenity name is required
+              <datalist id="commonAmenitiesList">
+                <option *ngFor="let name of commonAmenities" [value]="name">
+              </datalist>
+              <small class="text-muted">
+                <i class="bi bi-info-circle"></i> Start typing or select from suggestions
+              </small>
+              <div *ngIf="amenityName.invalid && submitted" class="text-danger mt-1">
+                <small *ngIf="amenityName.errors?.['required']">Amenity name is required</small>
+                <small *ngIf="amenityName.errors?.['minlength']">Minimum 2 characters</small>
               </div>
             </div>
 
@@ -39,41 +64,29 @@
                 rows="3"
                 [(ngModel)]="amenity.description"
                 required
+                maxlength="300"
                 #description="ngModel"
+                [disabled]="loading"
+                placeholder="Brief description of the amenity..."
               ></textarea>
-              <div *ngIf="description.invalid && submitted" class="text-danger">
-                Description is required
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label for="icon" class="form-label">Icon Class (Bootstrap Icons)</label>
-              <input
-                type="text"
-                class="form-control"
-                id="icon"
-                name="icon"
-                [(ngModel)]="amenity.icon"
-                placeholder="e.g., bi-wifi, bi-tv, bi-snow"
-              />
-              <small class="text-muted">
-                Use Bootstrap Icon classes. See: 
-                <a href="https://icons.getbootstrap.com/" target="_blank">Bootstrap Icons</a>
-              </small>
-              <div class="mt-2" *ngIf="amenity.icon">
-                <span class="badge bg-info">
-                  <i class="{{amenity.icon}}"></i> Preview
-                </span>
+              <div *ngIf="description.invalid && submitted" class="text-danger mt-1">
+                <small>Description is required</small>
               </div>
             </div>
 
             <div class="d-flex justify-content-end gap-2 mt-4">
-              <button type="button" class="btn btn-secondary" (click)="cancel()">
+              <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="loading">
                 <i class="bi bi-x-circle"></i> Cancel
               </button>
-              <button type="submit" class="btn btn-primary">
-                <i class="bi bi-check-circle"></i>
-                {{ isEditMode ? 'Update' : 'Create' }} Amenity
+              <button type="submit" class="btn btn-primary" [disabled]="loading">
+                <span *ngIf="!loading">
+                  <i class="bi bi-check-circle"></i>
+                  {{ isEditMode ? 'Update' : 'Create' }} Amenity
+                </span>
+                <span *ngIf="loading">
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  {{ isEditMode ? 'Updating...' : 'Creating...' }}
+                </span>
               </button>
             </div>
           </form>

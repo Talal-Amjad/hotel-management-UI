@@ -9,12 +9,13 @@ import { AuthService } from '../../../services/auth.service';
 })
 export class LoginComponent {
   credentials = {
-    email: '',
+    username: '',
     password: ''
   };
 
   submitted = false;
   errorMessage = '';
+  loading = false;
 
   constructor(
     private authService: AuthService,
@@ -24,16 +25,22 @@ export class LoginComponent {
   onSubmit(): void {
     this.submitted = true;
     this.errorMessage = '';
+    this.loading = true;
 
-    this.authService.login(this.credentials.email, this.credentials.password).subscribe({
+    // Call backend API
+    this.authService.login(this.credentials.username, this.credentials.password).subscribe({
       next: (user) => {
-        alert('Login successful!');
+        console.log('Login successful:', user);
+        alert('Login successful! Welcome ' + user.username);
         this.router.navigate(['/']);
-        window.location.reload(); // Reload to update navbar
+        this.loading = false;
+        // Reload to update navbar
+        window.location.reload();
       },
       error: (error) => {
-        this.errorMessage = 'Invalid email or password';
         console.error('Login error:', error);
+        this.errorMessage = error.message || 'Invalid username or password';
+        this.loading = false;
       }
     });
   }

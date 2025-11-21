@@ -11,6 +11,7 @@ import { RoomType } from '../../../models/room-type.model';
 export class RoomTypeListComponent implements OnInit {
   roomTypes: RoomType[] = [];
   loading = true;
+  errorMessage = '';
 
   constructor(
     private roomTypeService: RoomTypeService,
@@ -23,13 +24,17 @@ export class RoomTypeListComponent implements OnInit {
 
   loadRoomTypes(): void {
     this.loading = true;
+    this.errorMessage = '';
+    
     this.roomTypeService.getAllRoomTypes().subscribe({
       next: (data) => {
+        console.log('✅ Room types loaded:', data);
         this.roomTypes = data;
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading room types:', error);
+        console.error('❌ Error loading room types:', error);
+        this.errorMessage = error.message;
         this.loading = false;
       }
     });
@@ -42,11 +47,14 @@ export class RoomTypeListComponent implements OnInit {
   deleteRoomType(id: number): void {
     if (confirm('Are you sure you want to delete this room type?')) {
       this.roomTypeService.deleteRoomType(id).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('✅ Room type deleted:', response);
+          alert('Room type deleted successfully!');
           this.loadRoomTypes();
         },
         error: (error) => {
-          console.error('Error deleting room type:', error);
+          console.error('❌ Error deleting room type:', error);
+          alert('Error: ' + error.message);
         }
       });
     }
